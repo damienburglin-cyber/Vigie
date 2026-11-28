@@ -6,11 +6,13 @@ import copy, datetime, json, pathlib, urllib.request
 root = pathlib.Path(__file__).resolve().parent.parent
 url = "https://api.open-meteo.com/v1/forecast?latitude=47.639&longitude=7.1127&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code,precipitation&daily=precipitation_sum,et0_fao_evapotranspiration,sunrise,sunset&past_days=14&timezone=Europe%2FParis&forecast_days=14&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,precipitation,rain,showers,snowfall,wind_speed_10m,wind_gusts_10m,is_day"
 j = json.load(urllib.request.urlopen(url))
-src = (root / "index.html").read_text()
+# Paris et Brest (carte météo du jour) : un seul appel, réponse en tableau
+cities = json.load(urllib.request.urlopen("https://api.open-meteo.com/v1/forecast?latitude=48.8566,48.3904&longitude=2.3522,-4.4861&hourly=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m,wind_gusts_10m&daily=sunrise,sunset&current=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&timezone=Europe%2FParis&forecast_days=10"))
+src = (root / "index.html").read_text(encoding="utf-8")
 
 def write(name, data, pre=""):
-    stub = pre + "<script>window.fetch=async()=>({ok:true,json:async()=>(%s)});</script>" % json.dumps(data)
-    (root / "src" / name).write_text(src.replace('<script type="text/markdown"', stub + '<script type="text/markdown"', 1))
+    stub = pre + "<script>window.fetch=async(u)=>({ok:true,json:async()=>(String(u).includes('latitude=48.8566') ? %s : %s)});</script>" % (json.dumps(cities), json.dumps(data))
+    (root / "src" / name).write_text(src.replace('<script type="text/markdown"', stub + '<script type="text/markdown"', 1), encoding="utf-8")
 
 write("test-real.html", j)
 

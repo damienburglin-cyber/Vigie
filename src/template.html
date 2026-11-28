@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="vigie-version" content="0.5.4">
-<meta name="vigie-updated" content="2026-11-26">
+<meta name="vigie-version" content="0.6.0">
+<meta name="vigie-updated" content="2026-11-28">
 <meta name="theme-color" content="#d3e4ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e151b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -145,28 +145,128 @@ legend.h{font:600 17px/1.2 var(--font-display);margin-bottom:4px;padding:0}
 .toast.on{pointer-events:auto}
 .toast button{margin-left:4px;font-weight:800}
 
-/* Semaine en un coup d'œil : jours × critères */
-.week{background:var(--card);border-radius:var(--radius-l);box-shadow:var(--shadow-card);padding:10px 6px 8px;display:grid;grid-template-columns:22px repeat(10,minmax(0,1fr));gap:3px 2px;align-items:stretch}
-.week__d{text-align:center;font:700 12px/1.2 var(--font-body);color:var(--muted);padding-bottom:2px;font-variant-numeric:tabular-nums}
-.week__d b{display:block;color:var(--ink);font-size:13px}
-.week__d.is-today b{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
-.week__r{display:flex;align-items:center;justify-content:center;color:var(--muted)}
-.week__r svg{width:18px;height:18px}
-.week .is-trend{opacity:.62}
-.week button.is-trend{box-shadow:inset 0 0 0 1px var(--edge)}
-.week button.is-trend[data-l="1"]{box-shadow:inset 0 0 0 1.5px var(--k)}
-.week__d.is-trend b{font-style:italic}
-.week button{all:unset;box-sizing:border-box;min-height:var(--tap-min);border-radius:var(--radius-s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;background:var(--card2);box-shadow:var(--shadow-inset);color:var(--muted);font:700 13px/1.15 var(--font-body);font-variant-numeric:tabular-nums;letter-spacing:-.02em;-webkit-tap-highlight-color:transparent}
-.week button i{font:800 12px/1 var(--font-body);font-style:normal;letter-spacing:0;min-height:12px}
-.week button[data-l="1"]{background:var(--k-bg);color:var(--k);box-shadow:inset 0 0 0 1.5px var(--k)}
-.week button[data-l="2"]{background:var(--k);color:var(--card);box-shadow:none}
-.week button:focus-visible{outline:3px solid var(--gold-d);outline-offset:1px}
-.week button:active{transform:scale(.96)}
-.week [data-k="cold"]{--k:var(--cold);--k-bg:var(--cold-bg)}.week [data-k="cut"]{--k:var(--cut);--k-bg:var(--cut-bg)}
-.week [data-k="heat"]{--k:var(--heat);--k-bg:var(--heat-bg)}.week [data-k="wind"]{--k:var(--wind);--k-bg:var(--wind-bg)}
 .weekbox{display:grid;gap:14px}
-.week-legend{margin:-6px 2px 0;font-size:12px;color:var(--muted);line-height:1.4}
-.week-legend b{color:var(--ink)}
+
+/* ===== 0.6.0 : météo du jour, trois villes (Wolfersdorf, Paris, Brest) =====
+   Carrousel en scroll-snap (doigt, trackpad, souris, clavier). Onglets Jour / Semaine = .ds-seg + .ds-chip du design system, actif en vert sapin.
+   Fond de chaque carte : un motif de la ville en silhouette, accent dilué, jamais une couleur d'alerte. */
+:root{--motif:#1d5c55;--motif-op:.10}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--motif:#9fdccf}}
+:root[data-theme="dark"]{--motif:#9fdccf}
+.today{display:grid;gap:10px}
+.cnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.cnav p{margin:0;text-align:center;display:grid;gap:1px}
+.cnav p b{font:700 26px/1 var(--font-display);letter-spacing:.01em}
+.cnav p small{font:700 12px/1.3 var(--font-body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.arrow{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--gold-d);box-shadow:var(--shadow-card);cursor:pointer}
+.arrow svg{width:20px;height:20px}
+.arrow:disabled{opacity:.35;cursor:default;box-shadow:none}
+.arrow:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
+.rail{position:relative;display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;
+  margin:-4px calc(-1 * max(16px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:4px 16px 10px;scroll-padding-inline:16px;cursor:grab;-webkit-user-select:none;user-select:none}
+.rail::-webkit-scrollbar{display:none}
+.rail::after{content:"";flex:0 0 6px}
+.rail:focus-visible{outline:3px solid var(--gold-d);outline-offset:-2px;border-radius:24px}
+.rail.is-drag{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing}
+.city{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:var(--card);border-radius:20px;box-shadow:var(--shadow-card);color:var(--ink)}
+.motif{position:absolute;right:0;top:52px;width:100%;height:112px;color:var(--motif);opacity:var(--motif-op);pointer-events:none}
+.rail[data-view="week"] .motif{opacity:calc(var(--motif-op) * .8)}
+.motif .far{opacity:.55}.motif .hole{stroke:var(--card)}.motif .hole-f{fill:var(--card)}.motif .beam{opacity:.45}
+.city > :not(.motif){position:relative}
+.c-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 0}
+.c-top small{font:700 12px/1.3 var(--font-body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;text-align:right}
+.rail .ds-seg{flex-wrap:nowrap}
+.rail .ds-chip{padding:8px 16px;transition:background-color .12s,transform .12s var(--ease-out)}
+.rail .ds-chip[aria-pressed="true"]{background:var(--green-d);color:#ffffff;box-shadow:var(--shadow-inset)}
+.rail .ds-chip:active{transform:scale(.96)}
+.views{display:grid}
+.view{grid-area:1/1;min-width:0}
+.rail[data-view="day"] .v-week,.rail[data-view="week"] .v-day,.v-zoom{visibility:hidden}
+.c-empty{padding:28px 16px 40px;text-align:center;color:var(--muted);font-size:14px}
+.hero{padding:8px 16px;min-height:112px;display:flex;align-items:center;gap:14px}
+.c-t{flex:none;font:700 70px/.9 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:2px}
+.hero > div{flex:1;min-width:0}
+.c-sky{margin:0;display:flex;align-items:center;gap:6px;font:700 21px/1.1 var(--font-display)}
+.c-sky svg{flex:none;width:20px;height:20px;color:var(--gold-d)}
+.c-sky2{margin:0;font-size:14px;color:var(--muted)}
+.c-mm{margin:4px 0 0;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.c-mm b{color:var(--ink)}
+.foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);margin:0}
+.foot > div{padding:9px 6px 11px 12px}
+.foot > div + div{border-left:1px solid var(--edge)}
+.foot dt{font:700 11px/1.2 var(--font-body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.foot dd{margin:2px 0 0;font:700 19px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+.foot dd small{display:block;font:400 12px/1.3 var(--font-body);color:var(--muted)}
+.fr24{padding:6px 8px 4px}
+.fr-k{display:flex;justify-content:space-between;padding:0 8px;font:700 11px/1.3 var(--font-body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.f-read{min-height:20px;margin:0 8px 2px;font:700 13px/1.5 var(--font-body);color:var(--ink);font-variant-numeric:tabular-nums}
+.frise{touch-action:pan-y;cursor:crosshair;border-radius:10px;-webkit-user-select:none;user-select:none}
+.frise:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
+.frise svg{display:block;width:100%;height:auto}
+.f-night{fill:var(--panel2);opacity:.75}
+.f-nl{font:600 10px var(--font-body);fill:var(--muted);text-anchor:middle}
+.f-line{fill:none;stroke:var(--gold-d);stroke-width:2;stroke-linejoin:round}
+.f-dot{fill:var(--card);stroke:var(--gold-d);stroke-width:1.6}
+.f-t{font:700 12px var(--font-body);fill:var(--ink);text-anchor:middle;font-variant-numeric:tabular-nums}
+.f-rain{fill:var(--muted);opacity:.55}
+.f-base{fill:var(--edge)}
+.f-g{font:600 11px var(--font-body);fill:var(--muted);text-anchor:middle;font-variant-numeric:tabular-nums}
+.f-g.hit{font-weight:800;fill:var(--wind)}
+.f-h{font:700 11px var(--font-body);fill:var(--muted);text-anchor:middle}
+.f-dry{font:600 11px var(--font-body);fill:var(--muted);text-anchor:middle}
+.f-cur rect{fill:var(--ink);opacity:.55}
+.f-cdot{fill:var(--gold-d);stroke:var(--card);stroke-width:2}
+.v-week{padding:10px 12px 12px;display:grid;gap:8px;align-content:start}
+.tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:18px minmax(0,1fr) auto;grid-template-areas:"d d t" "ic m w";gap:3px 6px;align-items:center;padding:8px 10px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font-variant-numeric:tabular-nums;cursor:pointer;transition:transform .12s var(--ease-out),background-color .12s;-webkit-tap-highlight-color:transparent}
+.tile:active{transform:scale(.97)}
+.tile:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
+.tile.is-trend{opacity:.62}
+.tile.is-trend .tl-d{font-style:italic}
+.tl-d{grid-area:d;font:700 16px/1.1 var(--font-display)}
+.tl-ic{grid-area:ic;width:18px;height:18px;color:var(--gold-d)}
+.tl-t{grid-area:t;justify-self:end;font:700 19px/1.1 var(--font-display);display:flex;align-items:baseline;gap:3px}
+.tl-t i{font-style:normal;color:var(--muted);font-weight:600}
+.tl-m{grid-area:m;display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--muted);white-space:nowrap}
+.tl-w{grid-area:w;justify-self:end}
+.tl-m svg{flex:none;width:13px;height:13px}
+.tl-m .v{font-weight:700;color:var(--ink)}
+.tile .v[data-l],.mo .v[data-l]{padding:0 4px;border-radius:6px}
+.city [data-k="cold"]{--k:var(--cold);--k-bg:var(--cold-bg)}.city [data-k="cut"]{--k:var(--cut);--k-bg:var(--cut-bg)}
+.city [data-k="heat"]{--k:var(--heat);--k-bg:var(--heat-bg)}.city [data-k="wind"]{--k:var(--wind);--k-bg:var(--wind-bg)}
+.city .v[data-l="1"]{background:var(--k-bg);color:var(--k)}
+.city .v[data-l="2"]{background:var(--k);color:var(--card)}
+.tile[data-l="1"],.mo[data-l="1"]{box-shadow:inset 0 0 0 1.5px var(--k)}
+.tile[data-l="2"],.mo[data-l="2"]{background:var(--k-bg);box-shadow:inset 0 0 0 2.5px var(--k)}
+.wk-leg{margin:0 2px;font-size:12px;line-height:1.4;color:var(--muted)}
+.wk-leg b{color:var(--ink)}
+.v-zoom{padding:10px 12px;display:grid;gap:4px;align-content:start}
+.rail[data-view="week"] .city.is-zoom .v-week{visibility:hidden}
+.rail[data-view="week"] .city.is-zoom .v-zoom{visibility:visible;animation:zIn .18s var(--ease-out)}
+@keyframes zIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+.z-head{display:flex;align-items:center;gap:10px}
+.z-back{all:unset;box-sizing:border-box;flex:none;min-height:40px;padding:6px 12px 6px 8px;border-radius:var(--radius-pill);display:inline-flex;align-items:center;gap:2px;font:700 14px/1.2 var(--font-body);color:var(--gold-d);box-shadow:inset 0 0 0 1px var(--edge);cursor:pointer}
+.z-back svg{width:18px;height:18px}
+.z-back:focus-visible,.z-link:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
+.z-name{margin:0;font:700 19px/1.1 var(--font-display)}
+.z-sum{margin:0 2px 2px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.z-list{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.mo{position:relative;display:grid;grid-template-columns:78px 20px minmax(0,1fr) auto;grid-template-areas:"n ic s t" "h m m m";gap:0 8px;align-items:center;padding:5px 10px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge);font-variant-numeric:tabular-nums}
+.mo-n{grid-area:n;font:700 17px/1.1 var(--font-display);white-space:nowrap}
+.mo-h{grid-area:h;font-size:12px;color:var(--muted)}
+.mo-ic{grid-area:ic;width:20px;height:20px;color:var(--gold-d)}
+.mo-s{grid-area:s;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-t{grid-area:t;justify-self:end;font:700 21px/1 var(--font-display);display:flex;align-items:baseline;gap:4px}
+.mo-t small{font:700 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mo-m{grid-area:m;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted)}
+.mo-m > span{display:inline-flex;align-items:center;gap:3px}
+.mo-m svg{flex:none;width:13px;height:13px}
+.mo-m b{color:var(--ink);font-weight:700}
+.mo.is-past{opacity:.5}
+.mo-past{font:700 10px/1.4 var(--font-body);text-transform:uppercase;letter-spacing:.05em;background:var(--panel2);color:var(--ink);border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:2px}
+.z-link{all:unset;justify-self:start;min-height:26px;display:inline-flex;align-items:center;margin:0 2px;font:700 13px var(--font-body);color:var(--gold-d);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sky__kicker:empty{display:none}
+@media (prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}}
 
 /* ===== 0.3.0 : thème « vigie » (ciel, collines, papier froid) ===== */
 /* Ciel : l'AMBIANCE (couleurs, décor) suit la météo actuelle ; le MESSAGE (titre, icône) suit les alertes.
@@ -246,14 +346,6 @@ legend.h{font:600 17px/1.2 var(--font-display);margin-bottom:4px;padding:0}
 body{background:var(--page);transition:background-color .6s ease}
 /* Moment de la journée : soleil plus chaud à l'aube et au coucher */
 .sky[data-phase="dawn"],.sky[data-phase="dusk"]{--sun:#ffd6a6}
-/* « Prochaines heures » : pastilles lisibles par-dessus les particules */
-.sky__soon{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
-.sky__soon:empty{display:none}
-.sky__soon li{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border-radius:var(--radius-pill);background:var(--chip);color:var(--ink);font:700 13px/1.25 var(--font-body);font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px rgba(30,60,80,.08)}
-.sky[data-onsky="light"] .sky__soon li{background:rgba(10,18,28,.45)}
-.sky__soon svg{width:15px;height:15px;flex:none}
-.sky__soon [data-k="wind"] svg{color:var(--wind)}.sky__soon [data-k="cold"] svg{color:var(--cold)}
-.sky__soon [data-k="rain"] svg{color:var(--water)}.sky__soon [data-k="sun"] svg{color:var(--heat)}
 /* La maison vit aussi : fenêtres allumées la nuit, fumée de cheminée quand il fait froid, arbre qui plie au vent */
 .sky__hills{overflow:visible}
 .sky__hills .win{transition:fill .6s ease}
@@ -277,10 +369,9 @@ legend.h{font:700 19px/1.2 var(--font-display)}
 .calm b{font:700 21px/1.1 var(--font-display)}
 .alert__num{font:700 32px/1 var(--font-display)}
 .day__d b{font:700 18px/1.05 var(--font-display)}
-.alert,.plant,.calm,.chart,.week{border-radius:20px}
+.alert,.plant,.calm,.chart{border-radius:20px}
 .alert__ic{border-radius:50%}
 .alerts,.water{gap:12px}
-.week button{font:700 15px/1.1 var(--font-display);letter-spacing:0}
 .ds-tabbar{filter:drop-shadow(0 8px 16px rgba(20,40,60,.14)) drop-shadow(0 1px 2px rgba(20,40,60,.12))}
 .ds-tabbar .pill{background:radial-gradient(circle at 35% 30%,var(--sage-100),var(--sage-200) 70%);box-shadow:0 6px 12px rgba(29,92,85,.25),inset 0 1px 0 rgba(255,255,255,.6)}
 
@@ -296,11 +387,11 @@ legend.h{font:700 19px/1.2 var(--font-display)}
 .is-entering .alerts > :nth-child(2),.is-entering .water > :nth-child(2){animation-delay:.05s}
 .is-entering .alerts > :nth-child(3),.is-entering .water > :nth-child(3){animation-delay:.1s}
 .is-entering .alerts > :nth-child(n+4){animation-delay:.14s}
-.is-entering .week button{animation:pop .22s var(--ease-out) backwards;animation-delay:calc(var(--c,0) * 16ms)}
+.is-entering .city{animation:rise .28s var(--ease-out) backwards}
 .is-entering .chart rect{transform-box:fill-box;transform-origin:center;animation:barIn .3s var(--ease-out) backwards;animation-delay:calc(var(--c,0) * 12ms)}
 .gauge .ds-xp i{transform-origin:left center;animation:grow .3s var(--ease-out) backwards}
 .day[open] .day__body{animation:rise .22s var(--ease-out)}
-.ds-mini,.ds-btn,.week button,.day summary{transition:transform .12s var(--ease-out),background-color .12s}
+.ds-mini,.ds-btn,.day summary{transition:transform .12s var(--ease-out),background-color .12s}
 .ds-mini:active,.ds-btn:active{transform:scale(.96)}
 .day summary:active{background:var(--panel2);border-radius:var(--radius-m)}
 #reload:disabled svg{animation:spin .9s linear infinite}
@@ -333,7 +424,6 @@ legend.h{font:700 19px/1.2 var(--font-display)}
       <p class="sky__kicker" id="skyKicker">Lecture du ciel…</p>
       <div class="sky__row"><span class="sky__ic" id="skyIc" aria-hidden="true"></span><p class="sky__title" id="skyTitle">Vigie</p></div>
       <p class="sky__sub" id="skySub">Gel, chaleur, vent et arrosage pour les 14 prochains jours.</p>
-      <ul class="sky__soon" id="skySoon" aria-label="Dans les prochaines heures"></ul>
     </div>
     <svg class="sky__hills" viewBox="0 0 440 44" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path class="far" d="M0 44V24C40 16 90 14 140 20C190 26 230 14 280 15C330 16 380 24 440 18V44Z"/>
@@ -351,12 +441,15 @@ legend.h{font:700 19px/1.2 var(--font-display)}
 
   <!-- ANTICIPER -->
   <section class="page" id="p-home" data-tab="home">
-    <div class="weekbox" id="weekBox" hidden>
-      <h2 class="sec-title">10 prochains jours</h2>
-      <p class="sec-sub">Touchez une case pour voir le détail du jour. Les 3 derniers jours, plus pâles, sont une tendance.</p>
-      <div class="week" id="week" role="group" aria-label="Les 10 prochains jours : gel, chaleur et vent"></div>
-      <p class="week-legend">Lignes : gel (minimum, °C), chaleur (maximum, °C), vent (rafales max, km/h). Case grise : rien à signaler. <b>!</b> vigilance (rafales : rentrer la chatte), <b>!!</b> agir (couper l’eau, fermer).</p>
-    </div>
+    <section class="today" id="todayBox" aria-label="Météo du jour" hidden>
+      <div class="cnav">
+        <button class="arrow" type="button" id="cPrev" aria-label="Ville précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <p aria-live="polite"><b id="cName">Wolfersdorf</b><small id="cCount">Haut-Rhin · 1 / 3</small></p>
+        <button class="arrow" type="button" id="cNext" aria-label="Ville suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="rail" id="rail" data-view="day" role="region" aria-label="Météo dans trois villes" aria-describedby="railHelp" tabindex="0"></div>
+      <p id="railHelp" hidden>Faire glisser, ou flèches gauche et droite, pour changer de ville.</p>
+    </section>
     <h2 class="sec-title">À anticiper</h2>
     <p class="sec-sub" id="horizon">Les 14 prochains jours</p>
     <div class="alerts" id="alerts">
@@ -470,10 +563,17 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 ## 3. Écrans
 
 - En-tête « ciel » (toutes les pages) : un pan de ciel au-dessus des collines et de la maison, avec deux rôles séparés.
-  - AMBIANCE = la météo à l'instant T : couleurs du ciel, nuages, soleil ou lune, étoiles, pluie, neige, brouillard, orage, traînées de vent, givre (détail en 3 bis). Ligne « Maintenant : pluie faible, 6 °C, rafales 35 km/h ». Depuis 0.5.0, toute la page suit (lavis du fond, nuit en sombre, moment de la journée, maison vivante) et des pastilles « prochaines heures » disent ce qui va changer d'ici 12 h.
+  - AMBIANCE = la météo à l'instant T : couleurs du ciel, nuages, soleil ou lune, étoiles, pluie, neige, brouillard, orage, traînées de vent, givre (détail en 3 bis). Depuis 0.5.0, toute la page suit (lavis du fond, nuit en sombre, moment de la journée, maison vivante). Depuis 0.6.0, la ligne « Maintenant » et les « prochaines heures » ont quitté le ciel pour la carte météo du jour (une seule place pour le temps qu'il fait).
   - MESSAGE = les alertes. Humeur du message = le premier épisode qui commence dans les 7 jours (gel, couper l'eau, chaleur, vent) ; sinon « arrosage » si une plante est à arroser aujourd'hui ; sinon « calme ». Contenu : « Maintenant » (température et rafales de l'heure), titre de l'épisode (même titre que la carte) avec son icône, une phrase « quand : quoi faire », le nombre d'autres alertes. Lu dans les épisodes et l'arrosage déjà calculés, aucune règle propre. Hors ligne sans données : « Pas encore de prévisions ».
 - Anticiper :
-  - « 10 prochains jours » : grille 10 jours (les 3 derniers plus pâles = tendance) × Gel / Chaleur / Vent. Chaque case montre la valeur du jour (heures à venir pour aujourd'hui) : minimum (gel), maximum (chaleur), rafales max (vent). Couleur = pire niveau du jour pour ce critère, lu dans les alertes du jour (aucune règle propre) : gris = rien à signaler, teinte claire + « ! » = niveau 1 (vigilance), aplat foncé + « !! » = niveau 2 et plus (couper l'eau, canicule, fortes rafales, tempête). Chaque case a un aria-label complet ; la toucher ouvre l'onglet Jours avec ce jour déplié. Légende courte dessous.
+  - Météo du jour (0.6.0, sous le ciel) : une carte par ville, Wolfersdorf puis Paris puis Brest, qu'on fait défiler à gauche et à droite (scroll-snap au doigt et au trackpad, glisser à la souris au-delà de 6 px, flèches du clavier, boutons ‹ › avec le nom de la ville et « 1 / 3 »). En fond de chaque carte, un motif de la ville en silhouette (accent vert dilué à 10 %, à droite pour laisser les chiffres lisibles) : ballons des Vosges, maison à colombages et cigogne (Haut-Rhin) ; tour Eiffel et toits en zinc (Paris) ; pont de Recouvrance, rade et phare (Brest).
+    - Onglets « Jour · Semaine » en haut de la carte (`.ds-seg` + `.ds-chip` des autres apps, actif en vert sapin). Un seul choix pour les 3 villes, retenu sur le téléphone (localStorage `vigie-today-view`). Les vues partagent la même case : la carte ne change pas de hauteur à la bascule.
+    - Jour = maintenant + 24 heures glissantes : température actuelle, ciel en mots et icône, une ligne « prochaines heures » (au plus 2 : pluie qui arrive ou qui cesse, rafales qui passent `gust` ou retombent, gel, dégel, sur 12 h ; sinon « Pas de changement d'ici … »), ressenti, min et max sur 24 h ; trois cases pluie (cumul 24 h, « en ce moment », « dès 14 h » ou « sec »), vent (moyen, rafales, direction), soleil (prochain lever ou coucher). Puis une frise 24 h qui tient dans la largeur (jamais de défilement horizontal, pour ne pas gêner le changement de ville) : courbe de température, barres de pluie, rafales et heures toutes les 3 h, nuit grisée avec l'heure du lever. Toucher ou glisser sur la frise déplace un curseur (heure, température, pluie, rafales), posé sur l'heure en cours à l'ouverture ; ce geste ne change pas de ville (`touch-action: pan-y` + arrêt de propagation) ; au clavier, c'est un curseur (`role="slider"`).
+    - Semaine = 10 tuiles sur 2 colonnes (les 3 dernières plus pâles = tendance) : jour, icône, min / max (heures à venir pour aujourd'hui), pluie du jour, rafales max. À Wolfersdorf, mêmes niveaux que les alertes, lus dans les alertes du jour (aucune règle propre) : teinte claire + « ! » = vigilance, aplat + « !! » = agir, sur la valeur concernée et le cadre de la tuile. Remplace l'ancienne grille « 10 prochains jours » (même contenu, plus le ciel et la pluie).
+    - Zoom du jour : toucher une tuile ouvre dans la carte Nuit (0-6 h), Matin (6-12 h), Après-midi (12-18 h), Soir (18-24 h), en rangées dans l'ordre de la journée : ciel dominant en mots, température (min pour nuit, matin et soir ; max l'après-midi), pluie, rafales max, lever ou coucher dans le moment où il tombe. Aujourd'hui, les moments passés sont grisés et marqués « passé ». À Wolfersdorf, un moment qui franchit un seuil (heures à venir seulement) prend le « ! / !! » et sa couleur, et un lien ouvre l'onglet Jours avec ce jour déplié. Retour par « ‹ Semaine » ou Échap (le focus revient sur la tuile).
+    - Ciel dominant d'un groupe d'heures : orage dès une heure ; neige, pluie ou bruine dès 2 heures (celle qui a le plus d'heures) ; brouillard s'il est majoritaire ; sinon nébulosité moyenne (codes 0 à 3). La nuit, « nuit claire » et une lune.
+    - Paris et Brest sont informatifs : aucune couleur d'alerte, aucune notification, même au-delà des seuils (décidé le 28/11/2026). Les alertes et l'ambiance du ciel restent celles de Wolfersdorf.
+    - Sans données pour une ville : « Pas encore de prévisions pour Paris », la carte garde sa place.
   - Cartes d'épisodes triées par date (quoi, quand, dans combien de jours, chiffre clé, quoi faire, fiabilité), puis graphique min/max sur 14 jours avec les seuils et les jours de rafales (≈).
   - Arrosage (en saison) : une carte par groupe : quand arroser et à quelle heure, pourquoi (dernière pluie, pluie prévue), jauge de réserve, conseil de méthode la veille et le jour même, bouton « Arrosé aujourd'hui ».
 - Jours : 14 jours repliables (chevron), heures en tableau, valeurs au-delà des seuils en gras et en couleur.
@@ -497,7 +597,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
   - Température : bas du ciel bleuté par grand froid, ambré par forte chaleur (jusqu'à 40 %).
   - Barre d'état du téléphone (`theme-color`) = couleur du haut du ciel.
   - Maison : fenêtres allumées la nuit, fumée de cheminée à 8 °C et moins (penchée par vent), arbre qui plie dès les rafales `gust` (40) et plus fort dès `strong` (60). Animations CSS seules ; mouvement réduit : arbre immobile, fumée figée.
-  - « Prochaines heures » (pastilles sous le message, au plus 3, dans l'ordre) : sur 12 h de données horaires (`weather_code`, `precipitation` ajoutés à `hourly`) : « Pluie / Bruine / Neige / Orage possible vers 15 h » s'il ne tombe rien, « Fin de la pluie vers 16 h » s'il pleut (2 h sèches de suite) ; « Rafales 52 km/h dès 18 h » si les rafales passent `gust`, « Le vent retombe vers 21 h » si elles repassent dessous 2 h de suite ; « Gel dès 2 h » / « Dégel vers 11 h » au passage de 0 °C ; « Lever / Coucher du soleil à 7 h 52 » pendant l’aube ou le coucher, en dernier et seulement s’il n’y a qu’une autre pastille au plus. Rien ne change : pas de pastille. Affichage seulement, aucune règle d'alerte.
+  - « Prochaines heures » (0.5.0 à 0.5.4, pastilles sous le message, au plus 3 ; depuis 0.6.0 une ligne dans la carte météo du jour, mêmes règles sur 12 h, au plus 2) : sur 12 h de données horaires (`weather_code`, `precipitation` ajoutés à `hourly`) : « Pluie / Bruine / Neige / Orage possible vers 15 h » s'il ne tombe rien, « Fin de la pluie vers 16 h » s'il pleut (2 h sèches de suite) ; « Rafales 52 km/h dès 18 h » si les rafales passent `gust`, « Le vent retombe vers 21 h » si elles repassent dessous 2 h de suite ; « Gel dès 2 h » / « Dégel vers 11 h » au passage de 0 °C ; « Lever / Coucher du soleil à 7 h 52 » pendant l’aube ou le coucher, en dernier et seulement s’il n’y a qu’une autre pastille au plus. Rien ne change : pas de pastille. Affichage seulement, aucune règle d'alerte.
   - Écartés : gouttes qui ruissellent sur les cartes et cartes qui frémissent par rafales (du mouvement sur les alertes gêne la lecture d'un coup d'œil) ; teinter les cartes (les couleurs d'alerte doivent rester seules à signifier quelque chose) ; un second canvas (batterie).
 - Mouvements : entrée des cartes, de la grille et des barres du graphique au premier affichage seulement (≤ 0,3 s, léger décalage), ouverture d'un jour, jauges d'arrosage qui se remplissent, retour au toucher (0,12 s), bouton d'actualisation qui tourne pendant le chargement, page qui apparaît au changement d'onglet (0,2 s). Bascule d'onglet : 0,26 s sans rebond, à ne pas rallonger. Tout est coupé avec `prefers-reduced-motion`. Le contenu reste visible si une animation ne joue pas.
 - Icône de l'onglet Anticiper : des jumelles.
@@ -506,6 +606,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 ## 4. Technique
 
 - Une seule page HTML, aucune dépendance. API : `api.open-meteo.com/v1/forecast` (gratuite, sans clé, usage non commercial).
+- Deux appels : Wolfersdorf (14 jours, `past_days=14`, comme avant, plus `wind_direction_10m` dans `current`) ; Paris (48,857 N · 2,352 E) et Brest (48,390 N · 4,486 O) en un seul appel à deux points (`latitude=48.8566,48.3904&longitude=2.3522,-4.4861`, réponse = tableau), `hourly` température, ressenti, code, pluie, vent, rafales sur `forecast_days=10`, `daily` lever et coucher, `current`. Lancé après celui de Wolfersdorf, gardé dans localStorage `vigie-cities` ; un échec laisse les dernières données.
 - Dernières prévisions gardées dans localStorage : l'app s'ouvre hors ligne avec un bandeau qui donne leur âge.
 - Rafraîchissement à l'ouverture et au retour sur l'app si les données ont plus d'une heure.
 - Un artefact claude.ai ne peut pas appeler d'API externe : la page est hébergée sur GitHub Pages (repo damienburglin-cyber/Vigie, https://damienburglin-cyber.github.io/Vigie/) et s'ajoute à l'écran d'accueil (manifest.webmanifest, icônes, sw.js pour l'ouverture hors ligne).
@@ -542,6 +643,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 - 0.5.2 · 26/11/2026 · nouvelle icône : ciel d’aube, soleil, rafales, flocon, collines, maison qui veille (au lieu du flocon seul sur fond crème). Fond de démarrage bleu nuit.
 - 0.5.3 · 26/11/2026 · couleurs plus vivantes sans trahir le temps : ciels et fonds sans gris (pluie bleu frais et aqua, orage indigo et lilas, couvert pervenche, brouillard nacré, neige glace rosée, nuit bleu outremer, sombre plus saturé). Contrastes revérifiés par calcul (texte du ciel ≥ 6,5:1, texte secondaire ≥ 5,2:1).
 - 0.5.4 · 26/11/2026 · numéro de version affiché en bas de l’onglet Réglages (lu dans la balise meta vigie-version), pour savoir quelle version tourne sur le téléphone.
+- 0.6.0 · 28/11/2026 · carte « météo du jour » sous le ciel, pour Wolfersdorf, Paris et Brest, qu'on fait défiler à gauche et à droite, avec un motif de chaque ville en fond. Onglet Jour (maintenant, prochaines heures, pluie, vent, soleil, frise 24 h lisible au doigt) et onglet Semaine (10 tuiles, zoom nuit / matin / après-midi / soir au toucher). La grille « 10 prochains jours » est remplacée par l'onglet Semaine ; la ligne « Maintenant » et les pastilles quittent le ciel pour la carte. Prototypes de la product designer dans `design/meteo-du-jour/` (option C2 retenue). Règles d'alerte, seuils, arrosage et notifications inchangés.
 </script>
 
 <script>
@@ -910,40 +1012,6 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
   // Teintes d'aube et de coucher [haut, bas] sur ciel clair (jour) ou sombre (nuit, thème sombre)
   const TWILIGHT = { light: { dawn: ["#cfc8e6", "#f8d2b0"], dusk: ["#d8c3dc", "#f6c49e"] }, dark: { dawn: ["#2c2b4c", "#4e3340"], dusk: ["#3a2b48", "#5a3436"] } };
 
-  /* Prochaines heures (12 h) : ce qui va changer dehors. Affichage seulement, aucune règle d'alerte. */
-  const SOON_IC = { rain: "water", cold: "cold", wind: "wind", calm: "wind", sun: "heat" };
-  function soonEvents(wx) {
-    const H = DATA && DATA.hourly; if (!H) return [];
-    const now = clock(), i0 = H.time.indexOf(ymd(now) + "T" + pad2(now.getHours()) + ":00"); if (i0 < 0) return [];
-    const end = Math.min(H.time.length, i0 + 13), out = [], code = H.weather_code, pr = H.precipitation, G = H.wind_gusts_10m, T = H.temperature_2m;
-    const hr = i => +H.time[i].slice(11, 13) + " h";
-    const wet = i => (pr && pr[i] != null && pr[i] >= 0.2) || (code && code[i] >= 51);
-    const what = i => { const c = code ? code[i] : null;
-      return c >= 95 ? "Orage possible" : (c >= 71 && c <= 77) || c === 85 || c === 86 || (c == null && T[i] <= 0.5) ? "Neige" : c >= 51 && c <= 57 ? "Bruine" : "Pluie"; };
-    if (pr || code) {
-      if (!wx.lvl) { for (let i = i0 + 1; i < end; i++) if (wet(i)) { const k = what(i); out.push({ i, k: k === "Neige" ? "cold" : "rain", txt: k + " vers " + hr(i) }); break; } }
-      else { for (let i = i0 + 1; i < end - 1; i++) if (!wet(i) && !wet(i + 1)) { out.push({ i, k: "rain", txt: (wx.kind === "snow" ? "Fin de la neige" : "Fin de la pluie") + " vers " + hr(i) }); break; } }
-    }
-    if (wx.g != null && G) {
-      if (wx.g < S.gust) { for (let i = i0 + 1; i < end; i++) if (G[i] >= S.gust) { out.push({ i, k: "wind", txt: "Rafales " + r0(Math.max(...G.slice(i, end))) + " km/h dès " + hr(i) }); break; } }
-      else { for (let i = i0 + 1; i < end - 1; i++) if (G[i] < S.gust && G[i + 1] < S.gust) { out.push({ i, k: "calm", txt: "Le vent retombe vers " + hr(i) }); break; } }
-    }
-    if (wx.t != null && T) {
-      if (wx.t > 0) { for (let i = i0 + 1; i < end; i++) if (T[i] <= 0) { out.push({ i, k: "cold", txt: "Gel dès " + hr(i) }); break; } }
-      else { for (let i = i0 + 1; i < end; i++) if (T[i] > 0.5) { out.push({ i, k: "cold", txt: "Dégel vers " + hr(i) }); break; } }
-    }
-    out.sort((a, b) => a.i - b.i);
-    // Lever / coucher : pour le plaisir, seulement s'il reste de la place (au plus une autre pastille)
-    const ph = wx.ph;
-    if (out.length <= 1 && ph && ph.rise && ph.phase === "dawn" && now < ph.rise) out.push({ k: "sun", txt: "Lever du soleil à " + hm(ph.rise) });
-    if (out.length <= 1 && ph && ph.set && ph.phase === "dusk" && now < ph.set) out.push({ k: "sun", txt: "Coucher du soleil à " + hm(ph.set) });
-    return out.slice(0, 3);
-  }
-  function renderSoon(wx) {
-    const ul = $("skySoon"), ev = soonEvents(wx); ul.textContent = "";
-    ev.forEach(e => { const li = el("li", { "data-k": e.k }); li.innerHTML = ICONS[SOON_IC[e.k]]; li.append(el("span", { text: e.txt })); ul.append(li); });
-  }
-
   let lastWxKey = "";
   function applyAmbiance() {
     const sky = $("sky"), root = document.documentElement, wx = currentWx();
@@ -988,8 +1056,8 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
     if (wx.words) bits.push(wx.night && wx.kind === "clear" ? "nuit claire" : wx.words);
     if (wx.t != null) bits.push(r0(wx.t) + " °C");
     if (wx.g != null) bits.push("rafales " + r0(wx.g) + " km/h");
-    if (bits.length) $("skyKicker").textContent = "Maintenant : " + bits.join(", ");
-    renderSoon(wx);
+    // La ligne « Maintenant » et les pastilles « prochaines heures » vivent depuis 0.6.0 dans la carte météo du jour
+    if (bits.length) $("skyKicker").textContent = "";
     const key = [wx.kind, wx.lvl, wx.night, wx.windy, dark].join("|");
     if (key !== lastWxKey) { lastWxKey = key; skyFx.set(wx, set); }
   }
@@ -1181,34 +1249,244 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
     box.append(s, legend);
   }
 
-  /* Grille : 10 jours × gel / chaleur / vent, pire niveau du jour d'après d.alerts */
-  const ROWS = [
-    { fam: "cold", name: "Gel", val: d => d.L.tmin, txt: v => String(r0(v)), say: v => "minimum " + r0(v) + " °C" },
-    { fam: "heat", name: "Chaleur", val: d => d.L.tmax, txt: v => String(r0(v)), say: v => "maximum " + r0(v) + " °C" },
-    { fam: "wind", name: "Vent", val: d => d.L.gmax, txt: v => String(r0(v)), say: v => "rafales " + r0(v) + " km/h" }
-  ];
-  function renderWeek(days) {
-    const box = $("week"); box.textContent = "";
-    const wk = days.slice(0, 10);
-    const trend = i => i >= 7 ? " is-trend" : "";
-    box.append(el("span", { "aria-hidden": "true" }));
-    wk.forEach((d, i) => box.append(el("div", { class: "week__d" + (i === 0 ? " is-today" : "") + trend(i), "aria-hidden": "true" },
-      el("b", { text: i === 0 ? "Auj" : fmtDay(d.date, { weekday: "narrow" }).toUpperCase() }), String(asDate(d.date).getDate()))));
-    ROWS.forEach(r => {
-      { const ic = el("span", { class: "week__r", "aria-hidden": "true" }); ic.innerHTML = ICONS[r.fam]; box.append(ic); }
-      wk.forEach((d, i) => {
-        const a = d.alerts.find(x => x.fam === r.fam);
-        const lvl = a ? a.lvl : 0, v = r.val(d);
-        const day = (i === 0 ? "aujourd’hui " : "") + fmtDay(d.date, { weekday: "long", day: "numeric" });
-        const label = day + (i >= 7 ? " (tendance)" : "") + " : " + r.name.toLowerCase() + ", " + (a ? TITLES[a.fam][a.lvl].toLowerCase() : "rien à signaler") + ", " + r.say(v);
-        const b = el("button", { type: "button", class: trend(i).trim(), "data-k": a ? a.type : r.fam, "data-l": String(Math.min(lvl, 2)), "aria-label": label },
-          r.txt(v), el("i", { "aria-hidden": "true", text: "!".repeat(Math.min(lvl, 2)) }));
-        b.style.setProperty("--c", i);
-        b.addEventListener("click", () => openDay(d.date));
-        box.append(b);
-      });
+  /* ---------- Carte « météo du jour » : Wolfersdorf, Paris, Brest (0.6.0) ----------
+     Jour = maintenant + 24 h glissantes (frise lisible au doigt, sans défilement horizontal) ; Semaine = 10 tuiles, toucher = nuit / matin / après-midi / soir.
+     Couleurs d'alerte à Wolfersdorf seulement (lues dans d.alerts, mêmes règles que le reste de l'app) ; Paris et Brest restent neutres. */
+  const MOTIFS = {"wolf": "<g fill=\"currentColor\"> <path class=\"far\" d=\"M0 110V80C26 68 56 60 90 63C116 66 132 47 166 45C200 43 220 60 250 64C278 68 300 58 320 56V110Z\"/> <path d=\"M0 110V97C42 89 92 87 140 92C182 97 220 90 262 92C292 94 308 98 320 96V110Z\"/> <path d=\"M222 101V71h44v30zM215 73l29-35 29 35zM250 52V39h6v20z\"/> <ellipse cx=\"253\" cy=\"38.5\" rx=\"8\" ry=\"2.6\"/> <g class=\"hole\" fill=\"none\" stroke-width=\"2.2\"><path d=\"M222 84h44M244 71v30M227 73l11 11M261 73l-11 11M227 101l11-17M261 101l-11-17M232 62h24\"/></g> <path d=\"M233 49h4v5h-4zM251 49h4v5h-4z\" class=\"hole-f\"/> <g transform=\"translate(118 -2)\"> <path d=\"M156 26C154 15 148 9 135 5c10 5 14 12 15 21z\"/> <path d=\"M163 24c6-11 16-17 31-18-10 5-17 11-23 19z\"/> <path d=\"M146 28c8-4 22-6 35-6 3 0 5 1 4 2l9 .5-9 1.5c-12 3-26 5-39 4z\"/> <path d=\"M147 29l-13 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"/> </g> </g>", "paris": "<g fill=\"currentColor\"> <path class=\"far\" d=\"M0 110V92l9-9h46l9 9v18zM70 110V96l7-7h40l7 7v14zM128 110V88l9-9h40l9 9v22zM262 110V93l8-8h34l8 8v17z\"/> <path d=\"M18 75h7v9h-7zM40 75h7v9h-7zM90 82h6v8h-6zM146 71h7v9h-7zM164 71h7v9h-7zM282 78h6v8h-6z\"/> <path d=\"M0 110v-8h320v8z\"/> <path d=\"M211 110c4-19 10-35 12-49l1.6-30 1.3-18h1.4l1.3 18 1.6 30c2 14 8 30 12 49h-8c-2-9-5-13-8-13s-6 4-8 13z\"/> <path d=\"M207 87h40v3.2h-40zM215.5 68.5h22v2.6h-22zM223 19h7v3h-7zM226.2 4h1.4v10h-1.4z\"/> <g class=\"hole-f\"><path d=\"M22 88h5v6h-5zM42 88h5v6h-5zM84 95h4v5h-4zM104 95h4v5h-4zM146 86h5v6h-5zM166 86h5v6h-5zM280 92h4v5h-4zM296 92h4v5h-4z\"/></g> </g>", "brest": "<g fill=\"currentColor\"> <path class=\"far\" d=\"M0 110V99c20-3 40 3 60 0s40-3 60 0 40 3 60 0 40-3 60 0 40 3 60 0 20-2 20-2v13z\"/> <path d=\"M140 102V22h7v80zM153 102V22h7v80zM140 20h20v6h-20zM140 52h20v3h-20z\"/> <path d=\"M234 102V22h7v80zM247 102V22h7v80zM234 20h20v6h-20zM234 52h20v3h-20z\"/> <path d=\"M96 76h184v5H96z\"/> <path d=\"M296 102l3.5-50h8.5l3.5 50zM297 49h14v3h-14zM299 41h10v8h-10zM298 41l6-7 6 7z\"/> <path class=\"far\" d=\"M294 103c4-3 18-3 22 0z\"/> <path class=\"beam\" d=\"M299 45 252 33v24z\"/> <g class=\"hole\" fill=\"none\" stroke-width=\"1.2\"><path d=\"M160 26 234 76M160 76l74-50\"/></g> <path class=\"hole-f\" d=\"M301 43h6v4h-6z\"/> <g class=\"hole\" fill=\"none\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M10 104c6-2 12-2 18 0M60 106c6-2 12-2 18 0M120 104c6-2 12-2 18 0M196 106c6-2 12-2 18 0M262 104c6-2 12-2 18 0\"/></g> </g>"};
+  const SKY_IC = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    partly: '<path d="M12 2.5v1.5M5.6 5.1l1.1 1.1M3 11.5h1.5M18.4 5.1l-1.1 1.1"/><path d="M8.3 10.3a4 4 0 0 1 7.4-1.6"/><path d="M17 20.5H9a4 4 0 1 1 .8-7.9 5 5 0 0 1 9.7 1.9 3 3 0 0 1-2.5 6z"/>',
+    cloud: '<path d="M17.5 19H8.5a5 5 0 1 1 .9-9.9A6 6 0 0 1 20.5 11a4 4 0 0 1-3 8z"/>',
+    fog: '<path d="M5 12.5a4.5 4.5 0 0 1 4-6.4 5.5 5.5 0 0 1 10.4 2.2 3 3 0 0 1 .6 4.2"/><path d="M3 16h18M5 19.5h14"/>',
+    drizzle: '<path d="M16.5 15h1a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 7.3 8.6 3.6 3.6 0 0 0 7.5 15.7"/><path d="M8 19v.01M12 18v.01M16 19v.01M10 22v.01M14 21.5v.01"/>',
+    rain: '<path d="M16.5 15h1a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 7.3 8.6 3.6 3.6 0 0 0 7.5 15.7"/><path d="M9 18l-1.4 3.4M13 18l-1.4 3.4M17 18l-1.4 3.4"/>',
+    snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>',
+    storm: '<path d="M16.5 15h1a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 7.3 8.6 3.6 3.6 0 0 0 7.5 15.7"/><path d="M12.5 12.5 10 17h3.5L11 21.5"/>',
+    drop: '<path d="M12 3.5s5.5 6 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 9.5 12 3.5 12 3.5z"/>',
+    wind: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+    sunrise: '<path d="M3 19h18M7 15.5a5 5 0 0 1 10 0"/><path d="M12 4v4M5.3 8.3l1.5 1.5M18.7 8.3l-1.5 1.5"/>',
+    left: '<path d="M15 5l-7 7 7 7"/>'
+  };
+  const sic = (k, cls) => '<svg class="' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SKY_IC[k] + "</svg>";
+  const icOf = (code, night) => { const k = (WMO[code] || ["neutral"])[0];
+    return k === "clear" ? (night ? "moon" : "sun") : k === "partly" ? (night ? "moon" : "partly") : k === "cloudy" || k === "neutral" ? "cloud" : k; };
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const deg = v => { const n = Math.round(v); return (n < 0 ? "−" + (-n) : String(n)) + "°"; };
+  const sayDeg = v => { const n = Math.round(v); return (n < 0 ? "moins " + (-n) : n) + " degrés"; };
+  const mmShort = v => v < 0.05 ? "0 mm" : (v < 10 ? (Math.round(v * 10) / 10).toLocaleString("fr-FR") : Math.round(v)) + " mm";
+  const sayMm = v => v < 0.05 ? "pas de pluie" : "pluie " + mmShort(v).replace(" mm", " millimètres");
+  const vb = (txt, lv) => lv ? '<b class="v" data-k="' + lv[0] + '" data-l="' + lv[1] + '">' + txt + "!".repeat(lv[1]) + "</b>" : '<b class="v">' + txt + "</b>";
+
+  // « Prochaines heures » d'une ville (12 h) : pluie qui arrive ou qui cesse, rafales, gel, dégel. Affichage seulement.
+  function soonLine(m) {
+    const x = m.next, end = Math.min(x.length, 13), out = []; if (end < 3) return "";
+    const wet = i => x[i].p >= 0.2 || x[i].code >= 51; // même règle que wetIdx
+    const what = c => c >= 95 ? "Orage possible" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "Neige" : c >= 51 && c <= 57 ? "Bruine" : "Pluie";
+    if (!wet(0)) { for (let i = 1; i < end; i++) if (wet(i)) { out.push([i, what(x[i].code) + " vers " + x[i].h + " h"]); break; } }
+    else { let f = -1; for (let i = 1; i < end - 1; i++) if (!wet(i) && !wet(i + 1)) { f = i; break; }
+      out.push(f > 0 ? [f, (what(x[0].code) === "Neige" ? "Fin de la neige" : "Fin de la pluie") + " vers " + x[f].h + " h"] : [0, (what(x[0].code) === "Neige" ? "Neige" : "Pluie") + " pour plusieurs heures"]); }
+    if (x[0].g != null) {
+      if (x[0].g < S.gust) { for (let i = 1; i < end; i++) if (x[i].g >= S.gust) { out.push([i, "Rafales " + r0(Math.max(...x.slice(i, end).map(h => h.g))) + " km/h dès " + x[i].h + " h"]); break; } }
+      else { for (let i = 1; i < end - 1; i++) if (x[i].g < S.gust && x[i + 1].g < S.gust) { out.push([i, "Le vent retombe vers " + x[i].h + " h"]); break; } }
+    }
+    if (x[0].T > 0) { for (let i = 1; i < end; i++) if (x[i].T <= 0) { out.push([i, "Gel dès " + x[i].h + " h"]); break; } }
+    else { for (let i = 1; i < end; i++) if (x[i].T > 0.5) { out.push([i, "Dégel vers " + x[i].h + " h"]); break; } }
+    out.sort((a, b) => a[0] - b[0]);
+    return out.length ? out.slice(0, 2).map(o => o[1]).join(" · ") : "Pas de changement d’ici " + x[end - 1].h + " h";
+  }
+
+  // Frise : 24 points sur 320 de large ; température de y 26 (max) à 54 (min), pluie en barres sur la base y 84
+  const friseGeo = m => { const x = m.next, lo = Math.min(...x.map(h => h.T)), hi = Math.max(...x.map(h => h.T));
+    return { X: k => 16 + k * 288 / 23, Y: v => 54 - (hi > lo ? (v - lo) / (hi - lo) : 0.5) * 28, lo, hi }; };
+  function friseHTML(c, m) {
+    const x = m.next, N = x.length, { X, Y, lo, hi } = friseGeo(m);
+    let s = "";
+    const segs = []; let a = -1;
+    x.forEach((h, k) => { if (h.night && a < 0) a = k; if (a >= 0 && (!h.night || k === N - 1)) { segs.push([a, h.night ? k : k - 1]); a = -1; } });
+    segs.forEach(([p, q]) => {
+      const x0 = Math.max(4, X(p) - 6.25), x1 = Math.min(316, X(q) + 6.25);
+      s += '<rect class="f-night" x="' + x0.toFixed(1) + '" y="4" width="' + (x1 - x0).toFixed(1) + '" height="100" rx="6"/>';
+      if (x1 - x0 > 60) { const nd = q + 1 < N ? m.days.find(d => d.date === x[q + 1].date) : null;
+        s += '<text class="f-nl" x="' + ((x0 + x1) / 2).toFixed(1) + '" y="15">' + (nd && nd.rise && x1 - x0 > 110 ? "nuit · lever " + hhmm(nd.rise) : "nuit") + "</text>"; }
     });
-    $("weekBox").hidden = false;
+    s += '<polyline class="f-line" points="' + x.map((h, k) => X(k).toFixed(1) + "," + Y(h.T).toFixed(1)).join(" ") + '"/>';
+    x.forEach((h, k) => {
+      if (h.p >= 0.05) { const hh = Math.max(2, Math.min(22, h.p * 8)); s += '<rect class="f-rain" x="' + (X(k) - 4.5).toFixed(1) + '" y="' + (84 - hh).toFixed(1) + '" width="9" height="' + hh.toFixed(1) + '" rx="1.5"/>'; }
+      if (k % 3) return;
+      s += '<circle class="f-dot" cx="' + X(k).toFixed(1) + '" cy="' + Y(h.T).toFixed(1) + '" r="2.4"/><text class="f-t" x="' + X(k).toFixed(1) + '" y="' + (Y(h.T) - 6).toFixed(1) + '">' + deg(h.T) + "</text>" +
+        '<text class="f-g' + (c.main && h.g >= S.gust ? " hit" : "") + '" x="' + X(k).toFixed(1) + '" y="98">' + r0(h.g) + "</text>" +
+        '<text class="f-h" x="' + X(k).toFixed(1) + '" y="120">' + h.h + " h</text>";
+    });
+    s += '<rect class="f-base" x="10" y="84" width="300" height="1"/>';
+    if (m.nextP < 0.05) s += '<text class="f-dry" x="70" y="80">pas de pluie</text>';
+    s += '<g class="f-cur" style="display:none"><rect x="-1" y="4" width="2" height="104" rx="1"/><circle class="f-cdot" cx="0" cy="0" r="4.5"/></g>';
+    const gmax = Math.max(...x.map(h => h.g));
+    const label = "Frise des 24 prochaines heures à " + c.name + ". Température de " + sayDeg(lo) + " à " + sayDeg(hi) + ", " + sayMm(m.nextP) + " au total, rafales jusqu’à " + r0(gmax) + " kilomètres-heure. Flèches gauche et droite pour lire heure par heure.";
+    return '<div class="frise" role="slider" tabindex="0" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="' + (N - 1) + '" aria-valuenow="0"><svg viewBox="0 0 320 128" aria-hidden="true" focusable="false">' + s + "</svg></div>";
+  }
+  // Toucher ou glisser sur la frise = curseur ; ce geste ne change pas de ville (touch-action:pan-y + stopPropagation)
+  function wireFrise(f, m) {
+    if (!f) return;
+    const x = m.next, N = x.length, { X, Y } = friseGeo(m), sv = f.querySelector("svg"), cur = f.querySelector(".f-cur"), dot = f.querySelector(".f-cdot"), out = f.parentNode.querySelector(".f-read");
+    let i = 0, down = false;
+    const show = k => {
+      k = Math.max(0, Math.min(N - 1, k)); i = k; const h = x[k];
+      cur.style.display = ""; cur.setAttribute("transform", "translate(" + X(k).toFixed(1) + " 0)"); dot.setAttribute("cy", Y(h.T).toFixed(1));
+      out.textContent = (k === 0 ? "Maintenant" : h.h + " h") + " · " + deg(h.T) + " · pluie " + fmtMm(h.p) + " · rafales " + r0(h.g) + " km/h";
+      f.setAttribute("aria-valuenow", String(k));
+      f.setAttribute("aria-valuetext", (k === 0 ? "maintenant" : h.h + " heures") + " : " + sayDeg(h.T) + ", " + sayMm(h.p) + ", rafales " + r0(h.g) + " kilomètres-heure");
+    };
+    const at = e => { const b = sv.getBoundingClientRect(); return Math.round(((e.clientX - b.left) / b.width * 320 - 16) / (288 / 23)); };
+    f.addEventListener("pointerdown", e => { e.stopPropagation(); down = true; try { f.setPointerCapture(e.pointerId); } catch (z) {} show(at(e)); });
+    f.addEventListener("pointermove", e => { if (down) { e.stopPropagation(); show(at(e)); } });
+    f.addEventListener("pointerup", e => { e.stopPropagation(); down = false; });
+    f.addEventListener("pointercancel", () => { down = false; });
+    f.addEventListener("click", e => e.stopPropagation());
+    f.addEventListener("keydown", e => {
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowUp: i + 1, ArrowDown: i - 1, Home: 0, End: N - 1 }[e.key];
+      if (k === undefined) return; e.preventDefault(); e.stopPropagation(); show(k);
+    });
+    show(0); // curseur posé sur l'heure en cours
+  }
+
+  function dayHTML(c, m) {
+    const n = m.now, nx = m.next, tmin = Math.min(...nx.map(h => h.T)), tmax = Math.max(...nx.map(h => h.T));
+    const rainTxt = m.wetIdx === 0 ? "en ce moment" : m.wetIdx > 0 ? "dès " + nx[m.wetIdx].h + " h" : m.nextP < 0.05 ? "sec" : "sur 24 h";
+    const now = new Date(), t = ymd(now) + "T" + pad2(now.getHours()) + ":" + pad2(now.getMinutes()), riseT = m.days[1] && m.days[1].rise;
+    let sunBig = "—", sunSmall = "";
+    if (m.rise && t < m.rise) { sunBig = hhmm(m.rise); sunSmall = "lever · coucher " + hhmm(m.set); }
+    else if (m.set && t < m.set) { sunBig = hhmm(m.set); sunSmall = "coucher · lever " + hhmm(m.rise); }
+    else if (riseT) { sunBig = hhmm(riseT); sunSmall = "lever demain"; }
+    return '<div class="hero"><b class="c-t" aria-label="Maintenant ' + sayDeg(n.T) + '">' + deg(n.T) + "</b><div>" +
+      '<p class="c-sky">' + sic(icOf(n.code, n.night)) + esc(cap1(wordsOf(n.code, n.night))) + '</p><p class="c-sky2">' + esc(soonLine(m)) + "</p>" +
+      '<p class="c-mm">Ressenti <b>' + (n.A != null ? deg(n.A) : "—") + "</b><br>Min <b>" + deg(tmin) + "</b> · max <b>" + deg(tmax) + "</b> sur 24 h</p></div></div>" +
+      '<dl class="foot"><div><dt>Pluie</dt><dd>' + mmShort(m.nextP) + "<small>" + rainTxt + "</small></dd></div>" +
+      "<div><dt>Vent</dt><dd>" + r0(n.w || 0) + " km/h<small>rafales " + r0(n.g || 0) + (n.dir != null ? ", " + dirOf(n.dir) : "") + "</small></dd></div>" +
+      "<div><dt>Soleil</dt><dd>" + sunBig + "<small>" + sunSmall + "</small></dd></div></dl>" +
+      '<div class="fr24"><div class="fr-k" aria-hidden="true"><span>Température · pluie</span><span>rafales km/h</span></div><p class="f-read" aria-hidden="true"></p>' + friseHTML(c, m) + "</div>";
+  }
+
+  // Niveau d'alerte d'un jour de Wolfersdorf pour une famille : [type, niveau 1-2, titre]
+  const lvOf = (alerts, fam) => { const a = alerts.find(x => x.fam === fam); return a ? [a.type, Math.min(a.lvl, 2), TITLES[a.fam][a.lvl]] : null; };
+  function weekHTML(c, m) {
+    let h = '<div class="tiles2" role="group" aria-label="10 prochains jours à ' + esc(c.name) + '">';
+    m.days.forEach((d, i) => {
+      const al = c.main ? d.alerts : [], lc = lvOf(al, "cold"), lh = lvOf(al, "heat"), lw = lvOf(al, "wind");
+      const worst = [lc, lh, lw].filter(Boolean).sort((p, q) => q[1] - p[1])[0];
+      const label = (i === 0 ? "aujourd’hui " : "") + fmtDay(d.date, { weekday: "long", day: "numeric", month: "long" }) + (i >= 7 ? " (tendance)" : "") + ". " + wordsOf(d.code, false) +
+        ". minimum " + sayDeg(d.L.tmin) + (lc ? ", " + lc[2].toLowerCase() : "") + ". maximum " + sayDeg(d.L.tmax) + (lh ? ", " + lh[2].toLowerCase() : "") + ". " + sayMm(d.p) +
+        ". rafales " + r0(d.L.gmax) + " kilomètres-heure" + (lw ? ", " + lw[2].toLowerCase() : "") + ". Toucher pour voir la nuit, le matin, l’après-midi et le soir.";
+      h += '<button type="button" class="tile' + (i >= 7 ? " is-trend" : "") + '" data-i="' + i + '"' + (worst ? ' data-k="' + worst[0] + '" data-l="' + worst[1] + '"' : "") + ' aria-label="' + esc(label) + '">' +
+        '<span class="tl-d">' + (i === 0 ? "Auj." : esc(fmtDay(d.date, { weekday: "short", day: "numeric" }))) + "</span>" + sic(icOf(d.code, false), "tl-ic") +
+        '<span class="tl-t">' + vb(deg(d.L.tmin), lc) + "<i>/</i>" + vb(deg(d.L.tmax), lh) + "</span>" +
+        '<span class="tl-m">' + sic("drop") + mmShort(d.p) + '</span><span class="tl-m tl-w">' + sic("wind") + vb(String(r0(d.L.gmax)), lw) + "</span></button>";
+    });
+    return h + '</div><p class="wk-leg">' + (c.main ? "Pâles : tendance. <b>!</b> vigilance, <b>!!</b> agir. Touchez un jour pour le détail." : "Pâles : tendance. Touchez un jour pour le détail. Informatif : pas d’alerte.") + "</p>";
+  }
+
+  // Zoom du jour : nuit, matin, après-midi, soir dans la même case que les autres vues (la carte ne change pas de hauteur)
+  function openZoom(card, i, tile, focus) {
+    const m = card._m, d = m && m.days[i]; if (!d) return;
+    const c = CITIES.find(x => x.id === card.dataset.id), z = card.querySelector(".v-zoom");
+    const name = cap1((i === 0 ? "aujourd’hui, " : "") + fmtDay(d.date, { weekday: "long", day: "numeric", month: "long" }));
+    const sum = cap1(wordsOf(d.code, false)) + " · " + deg(d.tmin) + " / " + deg(d.tmax) + " · " + (d.p < 0.05 ? "sec" : mmShort(d.p)) + " · rafales " + r0(d.gmax) + " km/h";
+    let h = '<div class="z-head"><button type="button" class="z-back" aria-label="Retour à la semaine">' + sic("left") + 'Semaine</button><h3 class="z-name">' + esc(name) + '</h3></div><p class="z-sum" aria-live="polite">' + esc(sum) + '</p><ul class="z-list">';
+    d.moments.forEach(mo => {
+      const tk = mo.key === "noon" ? "max" : "min", tv = tk === "max" ? mo.tmax : mo.tmin;
+      const lt = lvOf(mo.alerts, tk === "min" ? "cold" : "heat"), lg = lvOf(mo.alerts, "wind");
+      const worst = [lt, lg].filter(Boolean).sort((p, q) => q[1] - p[1])[0], words = cap1(wordsOf(mo.code, mo.night));
+      const say = (mo.past ? "Passé. " : "") + mo.label + ", de " + mo.a + " h à " + (mo.b === 24 ? "minuit" : mo.b + " h") + " : " + words.toLowerCase() + ", " + (tk === "min" ? "minimum " : "maximum ") + sayDeg(tv) +
+        (lt ? ", " + lt[2].toLowerCase() : "") + ", " + sayMm(mo.p) + ", rafales " + r0(mo.g) + " kilomètres-heure" + (lg ? ", " + lg[2].toLowerCase() : "") + (mo.ev.length ? ", " + mo.ev.join(", ") : "") + ".";
+      h += '<li class="mo' + (mo.past ? " is-past" : "") + '" aria-label="' + esc(say) + '"' + (worst ? ' data-k="' + worst[0] + '" data-l="' + worst[1] + '"' : "") + ">" +
+        '<span class="mo-n" aria-hidden="true">' + mo.label + (mo.past ? '<span class="mo-past">passé</span>' : "") + '</span><span class="mo-h" aria-hidden="true">' + mo.a + "–" + mo.b + " h</span>" + sic(icOf(mo.code, mo.night), "mo-ic") +
+        '<span class="mo-s" aria-hidden="true">' + esc(words) + '</span><span class="mo-t" aria-hidden="true"><small>' + tk + "</small>" + vb(deg(tv), lt) + "</span>" +
+        '<span class="mo-m" aria-hidden="true"><span>' + sic("drop") + (mo.p < 0.05 ? "sec" : "<b>" + fmtMm(mo.p) + "</b>") + "</span><span>" + sic("wind") + "rafales " + vb(String(r0(mo.g)), lg) + "</span>" +
+        (mo.ev.length ? "<span>" + sic("sunrise") + mo.ev.join(" · ") + "</span>" : "") + "</span></li>";
+    });
+    h += "</ul>" + (c.main ? '<button type="button" class="z-link">Heure par heure dans l’onglet Jours</button>' : "");
+    z.innerHTML = h; z.setAttribute("aria-label", name + " : nuit, matin, après-midi et soir");
+    if (focus) { card.classList.remove("is-zoom"); void card.offsetWidth; } // relance l'entrée
+    card.classList.add("is-zoom"); card.dataset.zoom = d.date; card._tile = tile;
+    z.querySelector(".z-back").addEventListener("click", () => closeZoom(card, true));
+    const link = z.querySelector(".z-link"); if (link) link.addEventListener("click", () => openDay(d.date));
+    if (focus) z.querySelector(".z-back").focus({ preventScroll: true });
+  }
+  function closeZoom(card, refocus) {
+    if (!card.classList.contains("is-zoom")) return;
+    card.classList.remove("is-zoom"); delete card.dataset.zoom;
+    if (refocus && card._tile) card._tile.focus({ preventScroll: true });
+  }
+
+  // Carrousel : scroll-snap natif + glisser à la souris (au-delà de 6 px, un clic reste un clic) + flèches quand il a le focus
+  function makeRail(el, onChange) {
+    const cards = [...el.children], still = matchMedia("(prefers-reduced-motion: reduce)");
+    let idx = 0, raf = 0, drag = false, armed = false, pid = 0, sx = 0, sl = 0, from = 0;
+    const step = () => cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : 1;
+    const current = () => { if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 2) return cards.length - 1; return Math.max(0, Math.min(cards.length - 1, Math.round(el.scrollLeft / step()))); };
+    const go = i => { i = Math.max(0, Math.min(cards.length - 1, i)); el.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: still.matches ? "auto" : "smooth" }); if (i !== idx) { idx = i; onChange(idx); } };
+    el.addEventListener("scroll", () => { if (drag) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = current(); if (i !== idx) { idx = i; onChange(idx); } }); }, { passive: true });
+    el.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button !== 0) return; armed = true; pid = e.pointerId; sx = e.clientX; sl = el.scrollLeft; from = idx; });
+    el.addEventListener("pointermove", e => {
+      if (armed && !drag && Math.abs(e.clientX - sx) > 6) { drag = true; el.classList.add("is-drag"); try { el.setPointerCapture(pid); } catch (z) {} }
+      if (drag) el.scrollLeft = sl - (e.clientX - sx);
+    });
+    const end = e => {
+      armed = false; if (!drag) return; drag = false; el.classList.remove("is-drag");
+      const dx = e.clientX - sx; idx = -1; go(Math.abs(dx) > 40 ? from + (dx < 0 ? 1 : -1) : from);
+      const k = ev => { ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener("click", k, true); setTimeout(() => el.removeEventListener("click", k, true), 0);
+    };
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    el.addEventListener("keydown", e => { if (e.target !== el) return; if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); } });
+    onChange(0);
+    return { go, get index() { return idx; } };
+  }
+
+  let railCtl = null, VIEW = null, DAYS = null;
+  function setView(v, save) {
+    VIEW = v; const rail = $("rail"); rail.dataset.view = v;
+    rail.querySelectorAll(".ds-chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    rail.querySelectorAll(".c-when").forEach(s => { s.textContent = v === "day" ? "24 prochaines heures" : "10 prochains jours"; });
+    rail.querySelectorAll(".city").forEach(c => closeZoom(c, false));
+    if (save) store.set(KEY_V, v);
+  }
+  function buildRail() {
+    const rail = $("rail"); if (rail.childElementCount) return;
+    CITIES.forEach(c => {
+      const card = el("article", { class: "city", role: "group", "aria-roledescription": "carte", "aria-label": c.name + ", " + c.dept, "data-id": c.id });
+      card.innerHTML = '<svg class="motif" viewBox="0 0 320 110" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">' + MOTIFS[c.id] + "</svg>" +
+        '<div class="c-top"><div class="ds-seg" role="group" aria-label="Vue de la carte"><button class="ds-chip" type="button" data-v="day" aria-pressed="true">Jour</button><button class="ds-chip" type="button" data-v="week" aria-pressed="false">Semaine</button></div><small class="c-when"></small></div>' +
+        '<div class="views"><div class="view v-day"></div><div class="view v-week"></div><div class="view v-zoom" role="region" aria-label="Détail du jour"></div></div>';
+      card.querySelectorAll(".ds-chip").forEach(b => b.addEventListener("click", () => setView(b.dataset.v, true)));
+      card.addEventListener("keydown", e => { if (e.key === "Escape" && card.classList.contains("is-zoom")) { e.preventDefault(); e.stopPropagation(); closeZoom(card, true); } });
+      rail.append(card);
+    });
+    railCtl = makeRail(rail, i => { const c = CITIES[i];
+      $("cName").textContent = c.name; $("cCount").textContent = c.dept + " · " + (i + 1) + " / " + CITIES.length;
+      $("cPrev").disabled = i === 0; $("cNext").disabled = i === CITIES.length - 1; });
+    $("cPrev").addEventListener("click", () => railCtl.go(railCtl.index - 1));
+    $("cNext").addEventListener("click", () => railCtl.go(railCtl.index + 1));
+    setView(store.get(KEY_V) === "week" ? "week" : "day", false);
+  }
+  function renderToday() {
+    if (!DATA || !DATA.hourly) return;
+    buildRail(); $("todayBox").hidden = false;
+    CITIES.forEach((c, ci) => {
+      const card = $("rail").children[ci];
+      const src = c.main ? DATA : CITY && Array.isArray(CITY.list) ? CITY.list[ci - 1] : null;
+      const m = cityModel(src, !!c.main, c.main ? DAYS : null);
+      const zoomDate = card.classList.contains("is-zoom") ? card.dataset.zoom : null;
+      const vd = card.querySelector(".v-day"), vw = card.querySelector(".v-week");
+      card._m = m;
+      if (!m) {
+        const msg = '<p class="c-empty">' + (loadingC ? "Chargement des prévisions de " + esc(c.name) + "…" : "Pas encore de prévisions pour " + esc(c.name) + ". Elles arriveront avec le réseau.") + "</p>";
+        vd.innerHTML = msg; vw.innerHTML = msg; closeZoom(card, false); return;
+      }
+      vd.innerHTML = dayHTML(c, m); vw.innerHTML = weekHTML(c, m);
+      wireFrise(vd.querySelector(".frise"), m);
+      vw.querySelectorAll(".tile").forEach(b => b.addEventListener("click", () => openZoom(card, +b.dataset.i, b, true)));
+      if (zoomDate) { const i = m.days.findIndex(d => d.date === zoomDate); if (i >= 0) openZoom(card, i, vw.querySelector('[data-i="' + i + '"]'), false); else closeZoom(card, false); }
+    });
   }
   function openDay(date) {
     go("days");
@@ -1263,13 +1541,13 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
     if (!days.length) return;
     if (!entered) { entered = true; document.documentElement.classList.add("is-entering"); setTimeout(() => document.documentElement.classList.remove("is-entering"), 900); }
     const eps = episodes(days);
-    renderWeek(days);
     renderAlerts(eps);
     const waterToday = renderWater(days) || [];
     renderSky(eps, days, waterToday);
     applyAmbiance();
     renderChart(days);
     renderDays(days);
+    DAYS = days; renderToday();
     $("horizon").textContent = "Du " + fmtDay(days[0].date, { day: "numeric", month: "long" }) + " au " + fmtDay(days[days.length - 1].date, { day: "numeric", month: "long" }) + ", températures et rafales réelles.";
     const age = (Date.now() - DATA.fetchedAt) / 36e5;
     const t = new Date(DATA.fetchedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -1277,15 +1555,96 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
     $("updated").style.whiteSpace = "pre-line";
   }
 
+  /* ---------- Météo du jour, ville par ville (affichage seulement, aucune règle d'alerte hors Wolfersdorf) ----------
+     Wolfersdorf : données déjà chargées (DATA). Paris et Brest : un seul appel Open-Meteo pour les deux points (CITY). */
+  const CITIES = [
+    { id: "wolf", name: "Wolfersdorf", dept: "Haut-Rhin", main: true },
+    { id: "paris", name: "Paris", dept: "Paris", lat: 48.8566, lon: 2.3522 },
+    { id: "brest", name: "Brest", dept: "Finistère", lat: 48.3904, lon: -4.4861 }
+  ];
+  const KEY_C = "vigie-cities", KEY_V = "vigie-today-view", KEY_CI = "vigie-today-city";
+  let CITY = store.get(KEY_C); // { fetchedAt, list:[{hourly, daily, current}, …] } dans l'ordre de CITIES sans Wolfersdorf
+  const MOMENTS = [["night", "Nuit", 0, 6], ["morning", "Matin", 6, 12], ["noon", "Après-midi", 12, 18], ["evening", "Soir", 18, 24]];
+  const KIND_RANK = { storm: 6, snow: 5, rain: 4, drizzle: 3, fog: 2 };
+  // Code météo dominant d'un groupe d'heures : orage dès une heure, précipitations dès 2 heures (ou toutes), brouillard si majoritaire, sinon nébulosité moyenne
+  function dominant(codes) {
+    const cs = codes.filter(c => c != null); if (!cs.length) return null;
+    const by = {}; cs.forEach(c => { const k = (WMO[c] || ["neutral"])[0]; (by[k] = by[k] || []).push(c); });
+    if (by.storm) return Math.max(...by.storm);
+    const need = Math.min(2, cs.length);
+    const wet = ["snow", "rain", "drizzle"].filter(k => by[k] && by[k].length >= need).sort((a, b) => by[b].length - by[a].length || KIND_RANK[b] - KIND_RANK[a])[0];
+    if (wet) return Math.max(...by[wet]);
+    if (by.fog && by.fog.length * 2 >= cs.length) return Math.max(...by.fog);
+    const sky = cs.filter(c => c <= 3); if (!sky.length) return cs[0];
+    return Math.round(sky.reduce((a, b) => a + b, 0) / sky.length);
+  }
+  const wordsOf = (c, night) => { const w = WMO[c]; if (!w) return "—"; return night && c <= 1 ? (c === 0 ? "nuit claire" : "nuit plutôt dégagée") : w[1]; };
+  const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const DIRS = ["nord", "nord-est", "est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest"];
+  const dirOf = d => d == null ? "" : DIRS[Math.round(((d % 360) + 360) % 360 / 45) % 8];
+  const fmtMm = v => v < 0.05 ? "sec" : (Math.round(v * 10) / 10).toLocaleString("fr-FR") + " mm";
+  const hhmm = s => s ? +s.slice(11, 13) + " h " + s.slice(14, 16) : "";
+
+  // Modèle commun d'une ville à partir d'une réponse Open-Meteo { hourly, daily, current }
+  function cityModel(src, main, mainDays) {
+    if (!src || !src.hourly || !Array.isArray(src.hourly.time)) return null;
+    const H = src.hourly, D = src.daily || {}, now = new Date(), today = ymd(now), nowKey = today + "T" + pad2(now.getHours()) + ":00";
+    const at = (k, i) => H[k] ? H[k][i] : null;
+    const sun = date => { const i = D.time ? D.time.indexOf(date) : -1; return i < 0 ? {} : { rise: D.sunrise && D.sunrise[i], set: D.sunset && D.sunset[i] }; };
+    const isNight = (t, s) => !s.rise || !s.set ? (+t.slice(11, 13) < 7 || +t.slice(11, 13) >= 18) : t < s.rise.slice(0, 13) + ":00" || t >= s.set.slice(0, 13) + ":00";
+    const hrs = [];
+    H.time.forEach((t, i) => { if (t.slice(0, 10) >= today && at("temperature_2m", i) != null) hrs.push({ t, date: t.slice(0, 10), h: +t.slice(11, 13), T: H.temperature_2m[i], A: at("apparent_temperature", i),
+      code: at("weather_code", i), p: at("precipitation", i) || 0, g: at("wind_gusts_10m", i), w: at("wind_speed_10m", i), dir: at("wind_direction_10m", i) }); });
+    if (!hrs.length) return null;
+    hrs.forEach(x => { x.night = isNight(x.t, sun(x.date)); x.past = x.t < nowKey; });
+    const i0 = Math.max(0, hrs.findIndex(x => x.t === nowKey));
+    const next = hrs.slice(i0, i0 + 24);
+    // Maintenant : bloc current s'il a moins de 3 h, sinon l'heure courante
+    let c = src.current && src.current.time && Math.abs(now - new Date(src.current.time)) < 3 * 36e5 ? src.current : null;
+    const h0 = hrs[i0];
+    const nowv = c ? { T: c.temperature_2m, A: c.apparent_temperature, code: c.weather_code, g: c.wind_gusts_10m, w: c.wind_speed_10m, dir: c.wind_direction_10m, night: c.is_day === 0 }
+      : { T: h0.T, A: h0.A, code: h0.code, g: h0.g, w: h0.w, dir: h0.dir, night: h0.night };
+    // Jours (10) et moments
+    const byDay = new Map(); hrs.forEach(x => { if (!byDay.has(x.date)) byDay.set(x.date, []); byDay.get(x.date).push(x); });
+    const days = [...byDay.entries()].slice(0, 10).map(([date, hs]) => {
+      const s = sun(date), mn = a => Math.min(...a), mx = a => Math.max(...a);
+      const md = mainDays ? mainDays.find(d => d.date === date) : null;
+      const moments = MOMENTS.map(([key, label, a, b]) => {
+        const m = hs.filter(x => x.h >= a && x.h < b); if (!m.length) return null;
+        const live = m.filter(x => !x.past);
+        const ev = [];
+        if (s.rise && +s.rise.slice(11, 13) >= a && +s.rise.slice(11, 13) < b) ev.push("lever " + hhmm(s.rise));
+        if (s.set && +s.set.slice(11, 13) >= a && +s.set.slice(11, 13) < b) ev.push("coucher " + hhmm(s.set));
+        const alerts = [];
+        if (main && live.length) {
+          const tmin = mn(live.map(x => x.T)), tmax = mx(live.map(x => x.T)), gmax = mx(live.map(x => x.g)), wmax = mx(live.map(x => x.w));
+          if (tmin <= S.cold) alerts.push({ fam: "cold", type: tmin <= S.cut ? "cut" : "cold", lvl: tmin <= S.cut ? 2 : 1 });
+          if (tmax >= S.hot) alerts.push({ fam: "heat", type: "heat", lvl: tmax >= S.wave ? 2 : 1 });
+          if (gmax >= S.gust || wmax >= S.wind) alerts.push({ fam: "wind", type: "wind", lvl: gmax >= S.strong ? 2 : 1 });
+        }
+        return { key, label, a, b, past: !live.length, tmin: mn(m.map(x => x.T)), tmax: mx(m.map(x => x.T)), p: m.reduce((q, x) => q + x.p, 0), g: mx(m.map(x => x.g)),
+          code: dominant(m.map(x => x.code)), night: m.filter(x => x.night).length * 2 > m.length, ev, alerts };
+      }).filter(Boolean);
+      const live = hs.filter(x => !x.past).length ? hs.filter(x => !x.past) : hs;
+      return { date, tmin: mn(hs.map(x => x.T)), tmax: mx(hs.map(x => x.T)), p: hs.reduce((q, x) => q + x.p, 0), gmax: mx(hs.map(x => x.g)),
+        L: { tmin: mn(live.map(x => x.T)), tmax: mx(live.map(x => x.T)), gmax: mx(live.map(x => x.g)) },
+        code: dominant(hs.filter(x => x.h >= 6 && x.h < 21).map(x => x.code)) ?? dominant(hs.map(x => x.code)),
+        rise: s.rise, set: s.set, moments, alerts: md ? md.alerts : [] };
+    });
+    const sToday = sun(today);
+    return { now: nowv, next, days, rise: sToday.rise, set: sToday.set, nextP: next.reduce((q, x) => q + x.p, 0),
+      wetIdx: next.findIndex(x => x.p >= 0.2 || x.code >= 51) };
+  }
+
   /* ---------- Chargement ---------- */
-  const status = (msg, kind) => { const s = $("status"); s.hidden = !msg; s.textContent = msg || ""; s.dataset.kind = kind || ""; };
+  const status =(msg, kind) => { const s = $("status"); s.hidden = !msg; s.textContent = msg || ""; s.dataset.kind = kind || ""; };
   let loading = false;
   async function load() {
     if (loading) return; loading = true;
     $("reload").disabled = true;
     const url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
       "&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code,precipitation&daily=precipitation_sum,et0_fao_evapotranspiration,sunrise,sunset&past_days=14&timezone=Europe%2FParis&forecast_days=14" +
-      "&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,precipitation,rain,showers,snowfall,wind_speed_10m,wind_gusts_10m,is_day";
+      "&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,precipitation,rain,showers,snowfall,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day";
     try {
       const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 12000);
       const res = await fetch(url, { signal: ctrl.signal }); clearTimeout(timer);
@@ -1297,6 +1656,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
       status("");
       render();
     } catch (e) {
+      console.warn("Vigie : chargement ou rendu impossible", e);
       if (DATA) {
         const when = new Date(DATA.fetchedAt).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
         status("Pas de connexion à Open-Meteo. Vous voyez les prévisions du " + when + ".", "warn");
@@ -1313,6 +1673,26 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
           el("p", { text: "Elles s’afficheront dès que le téléphone aura du réseau." }))));
       }
     } finally { loading = false; $("reload").disabled = false; }
+    loadCities();
+  }
+  // Paris et Brest : un seul appel pour les deux points (réponse = tableau). Échec silencieux : la carte garde les dernières données ou l'indique.
+  let loadingC = false;
+  async function loadCities() {
+    if (loadingC) return; loadingC = true;
+    const far = CITIES.filter(c => !c.main);
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + far.map(c => c.lat).join(",") + "&longitude=" + far.map(c => c.lon).join(",") +
+      "&hourly=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m,wind_gusts_10m&daily=sunrise,sunset" +
+      "&current=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&timezone=Europe%2FParis&forecast_days=10";
+    try {
+      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 12000);
+      const res = await fetch(url, { signal: ctrl.signal }); clearTimeout(timer);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const j = await res.json();
+      if (!Array.isArray(j) || j.length !== far.length || !j.every(x => x && x.hourly && Array.isArray(x.hourly.time))) throw new Error("format");
+      CITY = { fetchedAt: Date.now(), list: j.map(x => ({ hourly: x.hourly, daily: x.daily || null, current: x.current || null })) };
+      store.set(KEY_C, CITY);
+    } catch (e) { /* on garde CITY tel quel */ }
+    finally { loadingC = false; renderToday(); }
   }
 
   /* ---------- Réglages ---------- */
@@ -1365,7 +1745,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   document.addEventListener("visibilitychange", () => { if (!document.hidden && (!DATA || Date.now() - DATA.fetchedAt > 36e5)) load(); });
   // Ambiance : recalculée toutes les 15 min app ouverte (rechargée si les données ont plus d'une heure) et au changement de thème
-  setInterval(() => { if (document.hidden) return; if (DATA && Date.now() - DATA.fetchedAt > 36e5) load(); else applyAmbiance(); }, 15 * 60e3);
+  setInterval(() => { if (document.hidden) return; if (DATA && Date.now() - DATA.fetchedAt > 36e5) load(); else { applyAmbiance(); renderToday(); } }, 15 * 60e3);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyAmbiance);
   new MutationObserver(applyAmbiance).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   window.addEventListener("hashchange", setupPicker);

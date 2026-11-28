@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigie · météo du jour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700;800&display=swap">
+<style>:root{--cold:#3f6f97;--cold-bg:#e3edf5;--cut:#8e3b46;--cut-bg:#f5e1e3;--heat:#a24f22;--heat-bg:#f8e6d8;--wind:#6d4a80;--wind-bg:#ece2f1;--calm:#2f6b4f;--calm-bg:#dcefe4;--grid:#dbe3e8;--bg:#eef2f4;--panel:#f7f9fa;--panel2:#e6edf1;--card:#ffffff;--card2:#f4f7f9;--track:#dde5ea;--edge:#d3dce2;--ink:#1c2731;--muted:#44515b;--gold:#4f9d8e;--gold-d:#1d5c55;--gold2:#a9d6cc;--green-d:#1d5c55;--sage-100:#e6f3f0;--sage-200:#c3e2db;--sage-900:#15443e;--field:#ffffff;--placeholder:#7a8892;--shadow-relief:0 1px 2px rgba(20,40,60,.06),0 8px 24px rgba(20,40,60,.07);--shadow-card:0 0 0 1px rgba(30,60,80,.08),0 1px 2px rgba(20,40,60,.05),0 6px 16px rgba(20,40,60,.06);--shadow-inset:inset 0 0 0 1px rgba(30,60,80,.10),inset 0 1px 3px rgba(20,40,60,.05);--font-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--sun:#fff2c9;--sun-op:.8;--hill:#dbe4ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151b;--panel:#141d25;--panel2:#22303a;--card:#18232c;--card2:#111a21;--track:#263540;--edge:#2c3c48;--ink:#e6edf2;--muted:#a3b3bf;--gold:#4f9d8e;--gold-d:#86d3c4;--gold2:#2d5f57;--green-d:#2b7a6e;--wine:#b65563;--sky-d:#5f89ad;--good:#93c483;--bad:#e8899a;--ok-bg:#2c3a26;--ok-ink:#bcd8ae;--todo-bg:#45381f;--todo-ink:#f1dcae;--sage-100:#24453f;--sage-200:#1b3833;--sage-900:#bfe8de;--field:#0f171d;--placeholder:#7f909c;--shadow-relief:0 1px 0 rgba(255,255,255,.04) inset,0 8px 18px rgba(0,0,0,.35);--shadow-card:0 0 0 1px rgba(255,255,255,.07),0 4px 12px rgba(0,0,0,.3);--shadow-inset:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 2px 5px rgba(0,0,0,.3);--cold:#8db8dc;--cold-bg:#1f3040;--cut:#ef9aa6;--cut-bg:#45222a;--heat:#f0a274;--heat-bg:#46291b;--wind:#cfa6e2;--wind-bg:#36263f;--calm:#8fd1b0;--calm-bg:#183328;--grid:#2a3844;--sun:#c9d8e4;--sun-op:.22;--hill:#16212a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e151b;--panel:#141d25;--panel2:#22303a;--card:#18232c;--card2:#111a21;--track:#263540;--edge:#2c3c48;--ink:#e6edf2;--muted:#a3b3bf;--gold:#4f9d8e;--gold-d:#86d3c4;--gold2:#2d5f57;--green-d:#2b7a6e;--wine:#b65563;--sky-d:#5f89ad;--good:#93c483;--bad:#e8899a;--ok-bg:#2c3a26;--ok-ink:#bcd8ae;--todo-bg:#45381f;--todo-ink:#f1dcae;--sage-100:#24453f;--sage-200:#1b3833;--sage-900:#bfe8de;--field:#0f171d;--placeholder:#7f909c;--shadow-relief:0 1px 0 rgba(255,255,255,.04) inset,0 8px 18px rgba(0,0,0,.35);--shadow-card:0 0 0 1px rgba(255,255,255,.07),0 4px 12px rgba(0,0,0,.3);--shadow-inset:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 2px 5px rgba(0,0,0,.3);--cold:#8db8dc;--cold-bg:#1f3040;--cut:#ef9aa6;--cut-bg:#45222a;--heat:#f0a274;--heat-bg:#46291b;--wind:#cfa6e2;--wind-bg:#36263f;--calm:#8fd1b0;--calm-bg:#183328;--grid:#2a3844;--sun:#c9d8e4;--sun-op:.22;--hill:#16212a;color-scheme:dark}
+:root{--radius-s:10px;--radius-m:12px;--radius-l:18px;--radius-xl:22px;--radius-pill:999px;--tap-min:44px;--ease-out:cubic-bezier(.2,.8,.2,1);--font-body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--water:#2d6a84;--water-bg:#dfedf2;
+  --motif:#1d5c55;--motif-op:.10;--s1:#c3d6e3;--s2:#dce6ed;--chip:rgba(255,255,255,.72)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--water:#8cc7de;--water-bg:#1d3540;--motif:#9fdccf;--motif-op:.10;--s1:#0d1b27;--s2:#142533;--chip:rgba(20,30,38,.72)}}
+:root[data-theme="dark"]{--water:#8cc7de;--water-bg:#1d3540;--motif:#9fdccf;--motif-op:.10;--s1:#0d1b27;--s2:#142533;--chip:rgba(20,30,38,.72)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font-body);overflow-x:clip;-webkit-text-size-adjust:100%}
+.app{max-width:440px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:14px}
+h1,h2,h3,p{margin:0}
+.btn{all:unset;box-sizing:border-box;min-height:var(--tap-min);padding:8px 12px;border-radius:var(--radius-m);background:var(--card);color:var(--gold-d);box-shadow:var(--shadow-card);font:700 14px/1.2 var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn svg{width:18px;height:18px}
+.btn:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
+.proto{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 2px;font:700 12px/1.3 var(--font-body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+/* En-tête ciel (simplifié, statique : l'ambiance animée de l'app reste telle quelle) */
+.sky{position:relative;overflow:hidden;display:grid;gap:12px;margin:-4px -16px -4px;padding:14px 16px 40px;background:linear-gradient(180deg,var(--s1) 0,var(--s2) calc(100% - 44px),var(--bg) 100%)}
+.sky > :not(.sky__hills){position:relative;z-index:1}
+.sky[data-mood="cold"]{--k:var(--cold);--k-bg:var(--cold-bg)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top h1{font:700 34px/1 var(--font-display);letter-spacing:.01em}
+.top h1 span{color:var(--gold-d)}
+.where{display:block;font:700 13px/1.3 var(--font-body);color:var(--ink);letter-spacing:.04em;text-transform:uppercase}
+.upd{font-size:12px;line-height:1.25;text-align:right;color:var(--ink)}
+.msg{display:grid;gap:4px}
+.msg__row{display:flex;align-items:center;gap:10px}
+.msg__ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--k-bg);color:var(--k);box-shadow:var(--shadow-card)}
+.msg__ic svg{width:22px;height:22px}
+.msg__title{font:700 32px/1.02 var(--font-display);text-wrap:balance}
+.msg__sub{font-size:15px;line-height:1.4;max-width:34ch}
+.msg__kicker{font:700 13px/1.3 var(--font-body);font-variant-numeric:tabular-nums}
+.sky__hills{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:44px;z-index:0;overflow:visible}
+.sky__hills path,.sky__hills circle,.sky__hills rect{fill:var(--bg)}
+.sky__hills .far{fill:var(--hill);opacity:.7}
+.sec-title{margin:6px 2px 0;font:700 24px/1.05 var(--font-display);letter-spacing:.01em}
+.ph{background:var(--card);border-radius:20px;box-shadow:var(--shadow-card);min-height:132px;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:16px}
+/* Carrousel : scroll-snap natif (doigt, trackpad, molette horizontale) + glisser à la souris en JS */
+.rail{position:relative;display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;margin:0 -16px;padding:4px 16px 10px;scroll-padding-inline:16px;cursor:grab;-webkit-user-select:none;user-select:none}
+.rail::-webkit-scrollbar{display:none}
+.rail::after{content:"";flex:0 0 6px}/* marge de fin (16 px - écart 10 px) : la dernière carte s'aligne */
+.rail:focus-visible{outline:3px solid var(--gold-d);outline-offset:-2px;border-radius:24px}
+.rail.is-drag{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing}
+.city{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:var(--card);border-radius:20px;box-shadow:var(--shadow-card);color:var(--ink)}
+/* Motif : couleur d'accent très diluée, jamais une couleur d'alerte */
+.motif{position:absolute;right:0;bottom:0;width:100%;height:112px;color:var(--motif);opacity:var(--motif-op);pointer-events:none}
+.motif .far{opacity:.55}
+.motif .hole{stroke:var(--card)}
+.motif .hole-f{fill:var(--card)}
+.motif .beam{opacity:.45}
+.city > :not(.motif),.hero > :not(.motif){position:relative}
+.num{font-family:var(--font-display);font-variant-numeric:tabular-nums}
+.soon{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.soon li{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border-radius:var(--radius-pill);background:var(--panel2);color:var(--ink);font:700 13px/1.25 var(--font-body);font-variant-numeric:tabular-nums}
+.soon svg{width:15px;height:15px;flex:none;color:var(--gold-d)}
+@media (prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:22px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.head h1{font:700 40px/1 var(--font-display)}
+.head h1 span{color:var(--gold-d)}
+.kick{font:700 12px/1.3 var(--font-body);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.prob{background:var(--card);border-radius:20px;box-shadow:var(--shadow-card);padding:16px 18px;display:grid;gap:8px;max-width:80ch}
+.prob h2,.box h2{font:700 24px/1.05 var(--font-display)}
+.prob p,.box p,.box li{font-size:15px;line-height:1.5}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start}
+.opt{display:grid;gap:10px;justify-items:center}
+.opt header{width:100%;max-width:410px;display:grid;gap:4px}
+.opt h2{font:700 26px/1.05 var(--font-display)}
+.opt h2 small{font:700 12px var(--font-body);color:var(--gold-d);background:var(--sage-100);padding:3px 8px;border-radius:99px;vertical-align:middle;margin-left:6px;letter-spacing:.04em;text-transform:uppercase}
+.opt p{font-size:14px;line-height:1.45}
+.phone{width:100%;max-width:410px;border-radius:30px;padding:10px;background:var(--panel2);box-shadow:var(--shadow-card)}
+.phone iframe{display:block;width:100%;height:760px;border:0;border-radius:22px;background:var(--bg)}
+.cost{width:100%;max-width:410px;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:13px;line-height:1.4}
+.cost dt{font-weight:700;color:var(--muted)}
+.cost dd{margin:0}
+.opt a{color:var(--gold-d);font-weight:700}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+.box{background:var(--card);border-radius:20px;box-shadow:var(--shadow-card);padding:16px 18px;display:grid;gap:8px;align-content:start}
+.box ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.box .small{font-size:13px;color:var(--muted)}
+.mot{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.mot .sw{position:relative;height:56px;border-radius:12px;background:var(--card);box-shadow:var(--shadow-inset);overflow:hidden}
+.mot .sw .motif{height:56px;opacity:calc(var(--motif-op) * 3)}
+.mot b{font:700 18px/1.1 var(--font-display)}
+.mot p{font-size:13px;color:var(--muted)}
+.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px;align-items:start;background:var(--card);border-radius:24px;box-shadow:var(--shadow-card);padding:18px}
+.lead .phone{justify-self:center}
+.lead__txt{display:grid;gap:10px;align-content:start}
+.lead__txt h2{font:700 30px/1.05 var(--font-display)}
+.lead__txt p,.lead__txt li{font-size:15px;line-height:1.5}
+.lead__txt ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.lead .cost{max-width:none;font-size:14px}
+.lead a{color:var(--gold-d);font-weight:700}
+code{font-size:12.5px;background:var(--panel2);padding:1px 5px;border-radius:6px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="head">
+    <div><p class="kick">Vigie · prototypes · 28 novembre 2026 · itération 2</p><h1>Météo du jour<span>.</span></h1></div>
+    <button class="btn" type="button" id="theme" aria-pressed="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Sombre</span></button>
+  </div>
+
+  <section class="prob">
+    <h2>Le problème</h2>
+    <p>Quand Damien ouvre Vigie d’un coup d’œil sur son téléphone, il voit ce qu’il faut anticiper, mais pas vraiment le temps qu’il fait aujourd’hui : une ligne « Maintenant » dans le ciel, sans minimum, maximum, pluie de la journée ni heures de soleil. Et pour Paris ou Brest, il doit sortir de l’app.</p>
+    <p>Dans les trois options, <b>les alertes et l’ambiance du ciel restent celles de Wolfersdorf</b>. Paris et Brest sont informatifs : aucune couleur d’alerte, même quand Brest prend 78 km/h de rafales. Données fictives, plausibles pour fin novembre. Glisser au doigt, au trackpad ou à la souris ; flèches du clavier quand le carrousel a le focus.</p>
+  </section>
+
+  <section class="lead" aria-labelledby="h-c2">
+    <div class="phone"><iframe src="option-c2.html" title="Prototype C2 · Jour et semaine"></iframe></div>
+    <div class="lead__txt">
+      <p class="kick">Itération 2 · d’après le retour de Damien sur C</p>
+      <h2 id="h-c2">C2 · Jour et semaine</h2>
+      <p>La carte C gagne deux onglets en tête, <b>Jour · Semaine</b>, avec les <code>.ds-seg</code> / <code>.ds-chip</code> du design system partagé (Echo, Route des Vins), actif en vert sapin. Le choix vaut pour les 3 villes et reste sur le téléphone.</p>
+      <ul>
+        <li><b>Jour</b> : les 24 prochaines heures glissantes (10 h → 9 h demain). Synthèse de C en haut, puis une frise qui tient dans la largeur, sans défilement : température, pluie, rafales, libellés toutes les 3 h, nuit grisée du coucher au lever. Toucher ou glisser sur la frise affiche un curseur (heure, température, pluie, rafales). Ce geste ne change pas de ville. Au clavier : flèches.</li>
+        <li><b>Semaine</b> : la grille « 10 prochains jours » refaite en tuiles, 2 colonnes × 5 rangées (jour, ciel, min/max, pluie, rafales max), les 3 derniers jours plus pâles. À Wolfersdorf, la logique d’alerte reste (! et !!, couleurs gel / vent). Paris et Brest : tuiles neutres.</li>
+        <li><b>Zoom du jour</b> (nouveau, dans les 3 villes) : toucher une tuile remplace la semaine, dans la carte, par « ‹ Semaine », le nom du jour, sa synthèse en une ligne, puis 4 rangées <b>Nuit 0–6 h · Matin 6–12 h · Après-midi 12–18 h · Soir 18–24 h</b> : ciel en mots + icône, température (min la nuit, le matin et le soir, max l’après-midi), pluie ou « sec », rafales max, lever dans le matin, coucher dans l’après-midi. À Wolfersdorf, le moment en alerte prend le même « ! / !! » que la tuile, et un lien « Heure par heure dans l’onglet Jours » apparaît (simulé). Aujourd’hui, la nuit passée est grisée et marquée « passé ». Focus sur « ‹ Semaine » à l’ouverture, Échap pour revenir, entrée en 0,18 s, coupée sous mouvement réduit.</li>
+        <li><b>Hauteur</b> : 441 px pour la carte à 390 px de large, en Jour, en Semaine et zoom ouvert. Les trois vues partagent la même case de grille, donc la page ne saute pas.</li>
+        <li><b>Doublon évité</b> : dans l’app, l’onglet Semaine de Wolfersdorf remplace la grille « 10 prochains jours » de l’accueil.</li>
+      </ul>
+      <dl class="cost">
+        <dt>Code</dt><dd>≈ 18 à 20 Ko (frise interactive ≈ 3 Ko de JS, tuiles ≈ 2 Ko, zoom ≈ 3 Ko, onglets ≈ 0,5 Ko), moins ≈ 3 à 4 Ko si la grille 10 jours de l’accueil disparaît : environ +10 % net. Estimations.</dd>
+        <dt>API</dt><dd>Le zoom demande les heures sur 10 jours pour Paris et Brest : <code>hourly</code> (température, code météo, pluie, rafales) sur <code>forecast_days=10</code>, sans <code>forecast_hours</code>. Toujours un seul appel pour les deux villes, réponse estimée à ≈ 22 Ko de JSON (≈ 5 Ko compressé), contre ≈ 6 Ko avec 24 h seulement. Wolfersdorf : rien à ajouter pour le zoom, il se calcule avec les heures déjà chargées ; ajouter <code>daily=weather_code</code> pour l’icône des tuiles. Le prototype embarque ses données fictives, d’où son poids (150 Ko) : sans rapport avec l’app.</dd>
+        <dt>Risque</dt><dd>Moyen : un geste en plus (glisser sur la frise) à côté du swipe de ville. Il est séparé par <code>touch-action:pan-y</code> sur la frise seulement. À tester au doigt sur le téléphone.</dd>
+      </dl>
+      <p><a href="option-c2.html">Ouvrir C2 en plein écran</a></p>
+    </div>
+  </section>
+  <h2 class="sec-title">Premier tour : A, B, C</h2>
+  <div class="opts">
+  <section class="opt" aria-labelledby="h-option-a">
+    <header><h2 id="h-option-a">A · Carte sous le ciel<small>reco du 1er tour</small></h2><p>Le ciel garde son rôle d’alerte (le message), la météo du jour devient une vraie carte juste dessous, avant la grille 10 jours. La carte suivante dépasse à droite et trois points confirment la position : on comprend qu’on peut glisser sans lire de consigne.</p><p>Densité moyenne : ciel en mots + icône, température et ressenti, min/max, 3 cases (pluie, vent, soleil) et les pastilles « prochaines heures » de la ville. La ligne « Maintenant » et les pastilles quittent le ciel. Prix : la grille 10 jours descend d’environ 380 px, sous la ligne de flottaison.</p></header>
+    <div class="phone"><iframe src="option-a.html" title="Prototype A · Carte sous le ciel"></iframe></div>
+    <dl class="cost"><dt>Code</dt><dd>≈ 7 à 8 Ko (CSS 2 Ko, JS rendu + carrousel 3 Ko, 3 motifs 2,3 Ko), soit +6 % sur index.html (126 Ko)</dd><dt>API</dt><dd>1 appel léger en plus pour Paris + Brest (2 coordonnées, une requête). Wolfersdorf réutilise l’appel existant.</dd><dt>Risque</dt><dd>Faible : le ciel garde sa structure, seul son contenu « Maintenant » déménage.</dd></dl>
+    <p><a href="option-a.html">Ouvrir l’option A en plein écran</a></p>
+  </section>
+  <section class="opt" aria-labelledby="h-option-b">
+    <header><h2 id="h-option-b">B · La carte dans le ciel</h2><p>La carte prend la place de la ligne « Maintenant » dans l’en-tête ciel, sous le message d’alerte. Des onglets « Wolfersdorf · Paris · Brest » disent la ville et permettent d’y sauter ; carte pleine largeur.</p><p>Densité basse : chiffre, ciel, ressenti, min/max, une ligne pluie · rafales · soleil, pastilles. Atout : la plus compacte, la grille 10 jours reste ~170 px plus haut qu’en A. Défaut de fond : sur Paris, le ciel animé derrière montre toujours le temps de Wolfersdorf, et le message d’alerte se retrouve coincé entre logo et onglets.</p></header>
+    <div class="phone"><iframe src="option-b.html" title="Prototype B · La carte dans le ciel"></iframe></div>
+    <dl class="cost"><dt>Code</dt><dd>≈ 7 Ko, mais retouche du markup et des styles du ciel (contraste sur toutes les ambiances à revérifier)</dd><dt>API</dt><dd>Le même appel léger que A.</dd><dt>Risque</dt><dd>Moyen : ambiance de Wolfersdorf mêlée aux chiffres d’une autre ville ; pages de test d’ambiance à refaire.</dd></dl>
+    <p><a href="option-b.html">Ouvrir l’option B en plein écran</a></p>
+  </section>
+  <section class="opt" aria-labelledby="h-option-c">
+    <header><h2 id="h-option-c">C · Bulletin avec frise<small>choisie par Damien</small></h2><p>Même place que A, en bulletin complet : une frise 10 h → 21 h (courbe de température, barres de pluie, rafales) entre le chiffre du moment et un pied pluie / vent / soleil. Flèches et compteur « 1 / 3 » au-dessus, carte pleine largeur.</p><p>Densité haute : répond à « à quelle heure il pleut à Brest ? » sans ouvrir l’onglet Jours. Mais la carte fait près de 400 px de haut et double en partie l’onglet Jours pour Wolfersdorf.</p></header>
+    <div class="phone"><iframe src="option-c.html" title="Prototype C · Bulletin avec frise"></iframe></div>
+    <dl class="cost"><dt>Code</dt><dd>≈ 11 à 12 Ko (frise SVG ≈ 2 Ko JS + 1 Ko CSS en plus), soit +9 %</dd><dt>API</dt><dd>Le même appel léger, avec 12 h de données horaires (pluie, rafales).</dd><dt>Risque</dt><dd>Faible techniquement ; risque produit de surcharge au coup d’œil.</dd></dl>
+    <p><a href="option-c.html">Ouvrir l’option C en plein écran</a></p>
+  </section>
+  </div>
+
+  <div class="boxes">
+    <section class="box">
+      <h2>Recommandation du 1er tour : A (Damien a choisi C)</h2>
+      <p>A sépare enfin les deux rôles que le dossier produit décrit déjà : le ciel dit <b>quoi anticiper</b> (message d’alerte, ambiance de Wolfersdorf), la carte dit <b>quel temps il fait</b>, ville par ville. Elle ne mêle pas l’ambiance de Wolfersdorf aux chiffres de Brest, contrairement à B, et se lit en deux secondes, contrairement à C.</p>
+      <p>Le bord de la carte suivante qui dépasse est l’indice de glisser le plus naturel sur téléphone ; les points confirment la position, se touchent et marchent au clavier. La frise de C pourra venir plus tard, repliée, si le besoin d’horaires se confirme.</p>
+    </section>
+    <section class="box">
+      <h2>Contenu retenu</h2>
+      <ul>
+        <li><b>Gardé</b> : ciel en mots + icône, température actuelle (le gros chiffre), ressenti, min/max du jour, pluie (cumul du jour + quand), vent et rafales, lever/coucher, 2 ou 3 pastilles « prochaines heures » par ville.</li>
+        <li><b>Écarté</b> : humidité, pression, UV (rien à décider avec) ; frise horaire en A (déjà dans l’onglet Jours pour Wolfersdorf).</li>
+        <li><b>Déplacé</b> : la ligne « Maintenant » et les pastilles quittent le ciel pour la carte de Wolfersdorf, pour ne rien dire deux fois.</li>
+      </ul>
+    </section>
+    <section class="box">
+      <h2>Motifs de fond</h2>
+      <div class="mot"><div class="sw"><svg class="motif" viewBox="0 0 320 110" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><g fill="currentColor">
+  <path class="far" d="M0 110V80C26 68 56 60 90 63C116 66 132 47 166 45C200 43 220 60 250 64C278 68 300 58 320 56V110Z"/>
+  <path d="M0 110V97C42 89 92 87 140 92C182 97 220 90 262 92C292 94 308 98 320 96V110Z"/>
+  <path d="M222 101V71h44v30zM215 73l29-35 29 35zM250 52V39h6v20z"/>
+  <ellipse cx="253" cy="38.5" rx="8" ry="2.6"/>
+  <g class="hole" fill="none" stroke-width="2.2"><path d="M222 84h44M244 71v30M227 73l11 11M261 73l-11 11M227 101l11-17M261 101l-11-17M232 62h24"/></g>
+  <path d="M233 49h4v5h-4zM251 49h4v5h-4z" class="hole-f"/>
+  <g transform="translate(118 -2)">
+  <path d="M156 26C154 15 148 9 135 5c10 5 14 12 15 21z"/>
+  <path d="M163 24c6-11 16-17 31-18-10 5-17 11-23 19z"/>
+  <path d="M146 28c8-4 22-6 35-6 3 0 5 1 4 2l9 .5-9 1.5c-12 3-26 5-39 4z"/>
+  <path d="M147 29l-13 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+</g></svg></div><div><b>Haut-Rhin · Wolfersdorf</b><p>Ballons des Vosges, maison à colombages, cigogne</p></div></div><div class="mot"><div class="sw"><svg class="motif" viewBox="0 0 320 110" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><g fill="currentColor">
+  <path class="far" d="M0 110V92l9-9h46l9 9v18zM70 110V96l7-7h40l7 7v14zM128 110V88l9-9h40l9 9v22zM262 110V93l8-8h34l8 8v17z"/>
+  <path d="M18 75h7v9h-7zM40 75h7v9h-7zM90 82h6v8h-6zM146 71h7v9h-7zM164 71h7v9h-7zM282 78h6v8h-6z"/>
+  <path d="M0 110v-8h320v8z"/>
+  <path d="M211 110c4-19 10-35 12-49l1.6-30 1.3-18h1.4l1.3 18 1.6 30c2 14 8 30 12 49h-8c-2-9-5-13-8-13s-6 4-8 13z"/>
+  <path d="M207 87h40v3.2h-40zM215.5 68.5h22v2.6h-22zM223 19h7v3h-7zM226.2 4h1.4v10h-1.4z"/>
+  <g class="hole-f"><path d="M22 88h5v6h-5zM42 88h5v6h-5zM84 95h4v5h-4zM104 95h4v5h-4zM146 86h5v6h-5zM166 86h5v6h-5zM280 92h4v5h-4zM296 92h4v5h-4z"/></g>
+</g></svg></div><div><b>Paris · Paris</b><p>Tour Eiffel et toits en zinc</p></div></div><div class="mot"><div class="sw"><svg class="motif" viewBox="0 0 320 110" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><g fill="currentColor">
+  <path class="far" d="M0 110V99c20-3 40 3 60 0s40-3 60 0 40 3 60 0 40-3 60 0 40 3 60 0 20-2 20-2v13z"/>
+  <path d="M140 102V22h7v80zM153 102V22h7v80zM140 20h20v6h-20zM140 52h20v3h-20z"/>
+  <path d="M234 102V22h7v80zM247 102V22h7v80zM234 20h20v6h-20zM234 52h20v3h-20z"/>
+  <path d="M96 76h184v5H96z"/>
+  <path d="M296 102l3.5-50h8.5l3.5 50zM297 49h14v3h-14zM299 41h10v8h-10zM298 41l6-7 6 7z"/>
+  <path class="far" d="M294 103c4-3 18-3 22 0z"/>
+  <path class="beam" d="M299 45 252 33v24z"/>
+  <g class="hole" fill="none" stroke-width="1.2"><path d="M160 26 234 76M160 76l74-50"/></g>
+  <path class="hole-f" d="M301 43h6v4h-6z"/>
+  <g class="hole" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M10 104c6-2 12-2 18 0M60 106c6-2 12-2 18 0M120 104c6-2 12-2 18 0M196 106c6-2 12-2 18 0M262 104c6-2 12-2 18 0"/></g>
+</g></svg></div><div><b>Finistère · Brest</b><p>Pont de Recouvrance, rade et phare</p></div></div>
+      <p class="small">Silhouettes pleines à l’accent vert sapin dilué à 10 % (ici affichées 3 fois plus fort pour la lecture), détails « percés » à la couleur de la carte, dessinés à droite pour laisser les chiffres à gauche. Contraste du texte par-dessus le motif, calculé : clair ≥ 6,6:1, sombre ≥ 5,8:1.</p>
+    </section>
+    <section class="box">
+      <h2>Données et coûts communs</h2>
+      <ul>
+        <li>Open-Meteo accepte plusieurs points séparés par des virgules : <b>un seul appel</b> pour Paris et Brest, réponse en tableau. Exemple : <code>https://api.open-meteo.com/v1/forecast?latitude=48.8566,48.3904&amp;longitude=2.3522,-4.4861&amp;current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&amp;hourly=temperature_2m,precipitation,weather_code,wind_gusts_10m&amp;daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum,wind_gusts_10m_max,sunrise,sunset&amp;timezone=Europe%2FParis&amp;forecast_days=10</code></li>
+        <li>Garder l’appel de Wolfersdorf à part (14 jours + 14 jours passés) : y ajouter deux villes triplerait une grosse réponse pour rien. Il suffit d’y ajouter <code>wind_direction_10m</code> dans <code>current</code> ; min, max et cumul se calculent depuis les heures.</li>
+        <li>À vérifier : Open-Meteo compte probablement chaque point comme un appel dans son quota gratuit (sans effet à 2 points par ouverture) .</li>
+        <li>Cache localStorage et bandeau hors ligne : mêmes règles que pour Wolfersdorf.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function(){
+  var root = document.documentElement, b = document.getElementById('theme');
+  function isDark(){ var d = root.getAttribute('data-theme'); return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  function send(f){ try { f.contentWindow.postMessage({ vigieTheme: isDark() ? 'dark' : 'light' }, '*'); } catch (e) {} }
+  function set(d){
+    root.setAttribute('data-theme', d ? 'dark' : 'light');
+    b.setAttribute('aria-pressed', d ? 'true' : 'false'); b.lastChild.textContent = d ? 'Clair' : 'Sombre';
+    document.querySelectorAll('iframe').forEach(send);
+  }
+  set(isDark());
+  b.addEventListener('click', function(){ set(!isDark()); });
+  document.querySelectorAll('iframe').forEach(function(f){ f.addEventListener('load', function(){ send(f); }); });
+})();
+</script>
+</body>
+</html>
