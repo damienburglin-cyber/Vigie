@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="vigie-version" content="0.6.0">
-<meta name="vigie-updated" content="2026-11-28">
+<meta name="vigie-version" content="0.6.1">
+<meta name="vigie-updated" content="2026-11-29">
 <meta name="theme-color" content="#d3e4ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e151b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -194,34 +194,39 @@ legend.h{font:600 17px/1.2 var(--font-display);margin-bottom:4px;padding:0}
 .foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);margin:0}
 .foot > div{padding:9px 6px 11px 12px}
 .foot > div + div{border-left:1px solid var(--edge)}
-.foot dt{font:700 11px/1.2 var(--font-body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.foot dt{font:700 12px/1.2 var(--font-body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .foot dd{margin:2px 0 0;font:700 19px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
 .foot dd small{display:block;font:400 12px/1.3 var(--font-body);color:var(--muted)}
 .fr24{padding:6px 8px 4px}
-.fr-k{display:flex;justify-content:space-between;padding:0 8px;font:700 11px/1.3 var(--font-body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.fr-k{display:flex;justify-content:space-between;padding:0 8px;font:700 12px/1.3 var(--font-body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .f-read{min-height:20px;margin:0 8px 2px;font:700 13px/1.5 var(--font-body);color:var(--ink);font-variant-numeric:tabular-nums}
 .frise{touch-action:pan-y;cursor:crosshair;border-radius:10px;-webkit-user-select:none;user-select:none}
 .frise:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
 .frise svg{display:block;width:100%;height:auto}
 .f-night{fill:var(--panel2);opacity:.75}
-.f-nl{font:600 10px var(--font-body);fill:var(--muted);text-anchor:middle}
+.f-nl{font:600 12px var(--font-body);fill:var(--muted);text-anchor:middle}
 .f-line{fill:none;stroke:var(--gold-d);stroke-width:2;stroke-linejoin:round}
 .f-dot{fill:var(--card);stroke:var(--gold-d);stroke-width:1.6}
 .f-t{font:700 12px var(--font-body);fill:var(--ink);text-anchor:middle;font-variant-numeric:tabular-nums}
 .f-rain{fill:var(--muted);opacity:.55}
 .f-base{fill:var(--edge)}
-.f-g{font:600 11px var(--font-body);fill:var(--muted);text-anchor:middle;font-variant-numeric:tabular-nums}
+.f-g{font:600 12px var(--font-body);fill:var(--muted);text-anchor:middle;font-variant-numeric:tabular-nums}
 .f-g.hit{font-weight:800;fill:var(--wind)}
-.f-h{font:700 11px var(--font-body);fill:var(--muted);text-anchor:middle}
-.f-dry{font:600 11px var(--font-body);fill:var(--muted);text-anchor:middle}
+.f-h{font:700 12px var(--font-body);fill:var(--muted);text-anchor:middle}
+.f-dry{font:600 12px var(--font-body);fill:var(--muted);text-anchor:middle}
 .f-cur rect{fill:var(--ink);opacity:.55}
 .f-cdot{fill:var(--gold-d);stroke:var(--card);stroke-width:2}
+.f-tab{margin:2px 0 0}
+.f-tab summary{min-height:var(--tap-min);display:flex;align-items:center;padding:0 8px;font:700 13px var(--font-body);color:var(--gold-d);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.f-tab summary:focus-visible{outline:3px solid var(--gold-d);outline-offset:-3px;border-radius:8px}
+.f-tab .hours{margin:0 4px 6px}
 .v-week{padding:10px 12px 12px;display:grid;gap:8px;align-content:start}
 .tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tile{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:18px minmax(0,1fr) auto;grid-template-areas:"d d t" "ic m w";gap:3px 6px;align-items:center;padding:8px 10px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font-variant-numeric:tabular-nums;cursor:pointer;transition:transform .12s var(--ease-out),background-color .12s;-webkit-tap-highlight-color:transparent}
 .tile:active{transform:scale(.97)}
 .tile:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
-.tile.is-trend{opacity:.62}
+.tile.is-trend{box-shadow:none;outline:1.5px dashed var(--muted);outline-offset:-1.5px}
+.tile.is-trend[data-l]{outline-color:var(--k)}
 .tile.is-trend .tl-d{font-style:italic}
 .tl-d{grid-area:d;font:700 16px/1.1 var(--font-display)}
 .tl-ic{grid-area:ic;width:18px;height:18px;color:var(--gold-d)}
@@ -245,7 +250,7 @@ legend.h{font:600 17px/1.2 var(--font-display);margin-bottom:4px;padding:0}
 .rail[data-view="week"] .city.is-zoom .v-zoom{visibility:visible;animation:zIn .18s var(--ease-out)}
 @keyframes zIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
 .z-head{display:flex;align-items:center;gap:10px}
-.z-back{all:unset;box-sizing:border-box;flex:none;min-height:40px;padding:6px 12px 6px 8px;border-radius:var(--radius-pill);display:inline-flex;align-items:center;gap:2px;font:700 14px/1.2 var(--font-body);color:var(--gold-d);box-shadow:inset 0 0 0 1px var(--edge);cursor:pointer}
+.z-back{all:unset;box-sizing:border-box;flex:none;min-height:var(--tap-min);padding:6px 12px 6px 8px;border-radius:var(--radius-pill);display:inline-flex;align-items:center;gap:2px;font:700 14px/1.2 var(--font-body);color:var(--gold-d);box-shadow:inset 0 0 0 1px var(--edge);cursor:pointer}
 .z-back svg{width:18px;height:18px}
 .z-back:focus-visible,.z-link:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
 .z-name{margin:0;font:700 19px/1.1 var(--font-display)}
@@ -257,14 +262,15 @@ legend.h{font:600 17px/1.2 var(--font-display);margin-bottom:4px;padding:0}
 .mo-ic{grid-area:ic;width:20px;height:20px;color:var(--gold-d)}
 .mo-s{grid-area:s;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mo-t{grid-area:t;justify-self:end;font:700 21px/1 var(--font-display);display:flex;align-items:baseline;gap:4px}
-.mo-t small{font:700 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mo-t small{font:700 12px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .mo-m{grid-area:m;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted)}
 .mo-m > span{display:inline-flex;align-items:center;gap:3px}
 .mo-m svg{flex:none;width:13px;height:13px}
 .mo-m b{color:var(--ink);font-weight:700}
-.mo.is-past{opacity:.5}
-.mo-past{font:700 10px/1.4 var(--font-body);text-transform:uppercase;letter-spacing:.05em;background:var(--panel2);color:var(--ink);border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:2px}
-.z-link{all:unset;justify-self:start;min-height:26px;display:inline-flex;align-items:center;margin:0 2px;font:700 13px var(--font-body);color:var(--gold-d);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mo.is-past{background:var(--panel2);box-shadow:none}
+.mo.is-past .mo-ic{color:var(--muted)}
+.mo-past{font:700 12px/1.3 var(--font-body);text-transform:uppercase;letter-spacing:.05em;background:var(--card);color:var(--ink);border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:2px}
+.z-link{all:unset;justify-self:start;min-height:var(--tap-min);display:inline-flex;align-items:center;margin:0 2px;font:700 13px var(--font-body);color:var(--gold-d);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .sky__kicker:empty{display:none}
 @media (prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}}
 
@@ -569,11 +575,12 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
   - Météo du jour (0.6.0, sous le ciel) : une carte par ville, Wolfersdorf puis Paris puis Brest, qu'on fait défiler à gauche et à droite (scroll-snap au doigt et au trackpad, glisser à la souris au-delà de 6 px, flèches du clavier, boutons ‹ › avec le nom de la ville et « 1 / 3 »). En fond de chaque carte, un motif de la ville en silhouette (accent vert dilué à 10 %, à droite pour laisser les chiffres lisibles) : ballons des Vosges, maison à colombages et cigogne (Haut-Rhin) ; tour Eiffel et toits en zinc (Paris) ; pont de Recouvrance, rade et phare (Brest).
     - Onglets « Jour · Semaine » en haut de la carte (`.ds-seg` + `.ds-chip` des autres apps, actif en vert sapin). Un seul choix pour les 3 villes, retenu sur le téléphone (localStorage `vigie-today-view`). Les vues partagent la même case : la carte ne change pas de hauteur à la bascule.
     - Jour = maintenant + 24 heures glissantes : température actuelle, ciel en mots et icône, une ligne « prochaines heures » (au plus 2 : pluie qui arrive ou qui cesse, rafales qui passent `gust` ou retombent, gel, dégel, sur 12 h ; sinon « Pas de changement d'ici … »), ressenti, min et max sur 24 h ; trois cases pluie (cumul 24 h, « en ce moment », « dès 14 h » ou « sec »), vent (moyen, rafales, direction), soleil (prochain lever ou coucher). Puis une frise 24 h qui tient dans la largeur (jamais de défilement horizontal, pour ne pas gêner le changement de ville) : courbe de température, barres de pluie, rafales et heures toutes les 3 h, nuit grisée avec l'heure du lever. Toucher ou glisser sur la frise déplace un curseur (heure, température, pluie, rafales), posé sur l'heure en cours à l'ouverture ; ce geste ne change pas de ville (`touch-action: pan-y` + arrêt de propagation) ; au clavier, c'est un curseur (`role="slider"`).
-    - Semaine = 10 tuiles sur 2 colonnes (les 3 dernières plus pâles = tendance) : jour, icône, min / max (heures à venir pour aujourd'hui), pluie du jour, rafales max. À Wolfersdorf, mêmes niveaux que les alertes, lus dans les alertes du jour (aucune règle propre) : teinte claire + « ! » = vigilance, aplat + « !! » = agir, sur la valeur concernée et le cadre de la tuile. Remplace l'ancienne grille « 10 prochains jours » (même contenu, plus le ciel et la pluie).
-    - Zoom du jour : toucher une tuile ouvre dans la carte Nuit (0-6 h), Matin (6-12 h), Après-midi (12-18 h), Soir (18-24 h), en rangées dans l'ordre de la journée : ciel dominant en mots, température (min pour nuit, matin et soir ; max l'après-midi), pluie, rafales max, lever ou coucher dans le moment où il tombe. Aujourd'hui, les moments passés sont grisés et marqués « passé ». À Wolfersdorf, un moment qui franchit un seuil (heures à venir seulement) prend le « ! / !! » et sa couleur, et un lien ouvre l'onglet Jours avec ce jour déplié. Retour par « ‹ Semaine » ou Échap (le focus revient sur la tuile).
+    - Semaine = 10 tuiles sur 2 colonnes (les 3 dernières en pointillés et en italique = tendance) : jour, icône, min / max (heures à venir pour aujourd'hui), pluie du jour, rafales max. À Wolfersdorf, mêmes niveaux que les alertes, lus dans les alertes du jour (aucune règle propre) : teinte claire + « ! » = vigilance, aplat + « !! » = agir, sur la valeur concernée et le cadre de la tuile. Remplace l'ancienne grille « 10 prochains jours » (même contenu, plus le ciel et la pluie).
+    - Zoom du jour : toucher une tuile ouvre dans la carte Nuit (0-6 h), Matin (6-12 h), Après-midi (12-18 h), Soir (18-24 h), en rangées dans l'ordre de la journée : ciel dominant en mots, température (min pour nuit, matin et soir ; max l'après-midi), pluie, rafales max, lever ou coucher dans le moment où il tombe. Aujourd'hui, les moments passés sont sur fond d'encart et marqués « passé ». À Wolfersdorf, un moment qui franchit un seuil (heures à venir seulement) prend le « ! / !! » et sa couleur, et un lien ouvre l'onglet Jours avec ce jour déplié. Retour par « ‹ Semaine » ou Échap (le focus revient sur la tuile).
     - Ciel dominant d'un groupe d'heures : orage dès une heure ; neige, pluie ou bruine dès 2 heures (celle qui a le plus d'heures) ; brouillard s'il est majoritaire ; sinon nébulosité moyenne (codes 0 à 3). La nuit, « nuit claire » et une lune.
     - Paris et Brest sont informatifs : aucune couleur d'alerte, aucune notification, même au-delà des seuils (décidé le 28/11/2026). Les alertes et l'ambiance du ciel restent celles de Wolfersdorf.
     - Sans données pour une ville : « Pas encore de prévisions pour Paris », la carte garde sa place.
+    - Règles UX de la product designer appliquées (0.6.1) : textes jamais sous 12 px (frise comprise), zones tactiles 44 px (retour « ‹ Semaine », lien vers l'onglet Jours, « Voir en tableau »), contraste ≥ 4,5:1 (pas d'opacité sur du texte : jours de tendance en pointillés et italique, moments passés sur fond d'encart avec l'étiquette « passé »), jamais l'info par la couleur seule (rafales hors seuil de la frise avec « ! »), vue tableau repliée sous la frise (« Voir les 24 heures en tableau »).
   - Cartes d'épisodes triées par date (quoi, quand, dans combien de jours, chiffre clé, quoi faire, fiabilité), puis graphique min/max sur 14 jours avec les seuils et les jours de rafales (≈).
   - Arrosage (en saison) : une carte par groupe : quand arroser et à quelle heure, pourquoi (dernière pluie, pluie prévue), jauge de réserve, conseil de méthode la veille et le jour même, bouton « Arrosé aujourd'hui ».
 - Jours : 14 jours repliables (chevron), heures en tableau, valeurs au-delà des seuils en gras et en couleur.
@@ -644,6 +651,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 - 0.5.3 · 26/11/2026 · couleurs plus vivantes sans trahir le temps : ciels et fonds sans gris (pluie bleu frais et aqua, orage indigo et lilas, couvert pervenche, brouillard nacré, neige glace rosée, nuit bleu outremer, sombre plus saturé). Contrastes revérifiés par calcul (texte du ciel ≥ 6,5:1, texte secondaire ≥ 5,2:1).
 - 0.5.4 · 26/11/2026 · numéro de version affiché en bas de l’onglet Réglages (lu dans la balise meta vigie-version), pour savoir quelle version tourne sur le téléphone.
 - 0.6.0 · 28/11/2026 · carte « météo du jour » sous le ciel, pour Wolfersdorf, Paris et Brest, qu'on fait défiler à gauche et à droite, avec un motif de chaque ville en fond. Onglet Jour (maintenant, prochaines heures, pluie, vent, soleil, frise 24 h lisible au doigt) et onglet Semaine (10 tuiles, zoom nuit / matin / après-midi / soir au toucher). La grille « 10 prochains jours » est remplacée par l'onglet Semaine ; la ligne « Maintenant » et les pastilles quittent le ciel pour la carte. Prototypes de la product designer dans `design/meteo-du-jour/` (option C2 retenue). Règles d'alerte, seuils, arrosage et notifications inchangés.
+- 0.6.1 · 29/11/2026 · audit des règles UX de la product designer sur la carte météo du jour : textes à 12 px minimum, zones tactiles 44 px, plus d'opacité sur du texte (tendance en pointillés, moments passés sur encart), « ! » sur les rafales hors seuil de la frise, vue tableau repliée sous la frise. Rien d'autre ne change.
 </script>
 
 <script>
@@ -1315,7 +1323,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
       if (h.p >= 0.05) { const hh = Math.max(2, Math.min(22, h.p * 8)); s += '<rect class="f-rain" x="' + (X(k) - 4.5).toFixed(1) + '" y="' + (84 - hh).toFixed(1) + '" width="9" height="' + hh.toFixed(1) + '" rx="1.5"/>'; }
       if (k % 3) return;
       s += '<circle class="f-dot" cx="' + X(k).toFixed(1) + '" cy="' + Y(h.T).toFixed(1) + '" r="2.4"/><text class="f-t" x="' + X(k).toFixed(1) + '" y="' + (Y(h.T) - 6).toFixed(1) + '">' + deg(h.T) + "</text>" +
-        '<text class="f-g' + (c.main && h.g >= S.gust ? " hit" : "") + '" x="' + X(k).toFixed(1) + '" y="98">' + r0(h.g) + "</text>" +
+        '<text class="f-g' + (c.main && h.g >= S.gust ? " hit" : "") + '" x="' + X(k).toFixed(1) + '" y="98">' + r0(h.g) + (c.main && h.g >= S.gust ? "!" : "") + "</text>" +
         '<text class="f-h" x="' + X(k).toFixed(1) + '" y="120">' + h.h + " h</text>";
     });
     s += '<rect class="f-base" x="10" y="84" width="300" height="1"/>';
@@ -1324,6 +1332,12 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
     const gmax = Math.max(...x.map(h => h.g));
     const label = "Frise des 24 prochaines heures à " + c.name + ". Température de " + sayDeg(lo) + " à " + sayDeg(hi) + ", " + sayMm(m.nextP) + " au total, rafales jusqu’à " + r0(gmax) + " kilomètres-heure. Flèches gauche et droite pour lire heure par heure.";
     return '<div class="frise" role="slider" tabindex="0" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="' + (N - 1) + '" aria-valuenow="0"><svg viewBox="0 0 320 128" aria-hidden="true" focusable="false">' + s + "</svg></div>";
+  }
+  // Vue tableau de la frise (règle d'accessibilité : chaque graphique a sa vue tableau, repliée)
+  function friseTable(c, m) {
+    const rows = m.next.map((h, k) => { const hit = c.main && h.g >= S.gust;
+      return "<tr><td>" + (k === 0 ? "Maintenant" : h.h + " h") + "</td><td>" + deg(h.T) + "</td><td>" + (h.p < 0.05 ? "sec" : fmtMm(h.p)) + '</td><td class="' + (hit ? "hit w" : "") + '">' + r0(h.g) + (hit ? " !" : "") + "</td></tr>"; }).join("");
+    return '<details class="f-tab"><summary>Voir les 24 heures en tableau</summary><div class="hours"><table><thead><tr><th scope="col">Heure</th><th scope="col">Temp.</th><th scope="col">Pluie</th><th scope="col">Rafales</th></tr></thead><tbody>' + rows + "</tbody></table></div></details>";
   }
   // Toucher ou glisser sur la frise = curseur ; ce geste ne change pas de ville (touch-action:pan-y + stopPropagation)
   function wireFrise(f, m) {
@@ -1364,7 +1378,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
       '<dl class="foot"><div><dt>Pluie</dt><dd>' + mmShort(m.nextP) + "<small>" + rainTxt + "</small></dd></div>" +
       "<div><dt>Vent</dt><dd>" + r0(n.w || 0) + " km/h<small>rafales " + r0(n.g || 0) + (n.dir != null ? ", " + dirOf(n.dir) : "") + "</small></dd></div>" +
       "<div><dt>Soleil</dt><dd>" + sunBig + "<small>" + sunSmall + "</small></dd></div></dl>" +
-      '<div class="fr24"><div class="fr-k" aria-hidden="true"><span>Température · pluie</span><span>rafales km/h</span></div><p class="f-read" aria-hidden="true"></p>' + friseHTML(c, m) + "</div>";
+      '<div class="fr24"><div class="fr-k" aria-hidden="true"><span>Température · pluie</span><span>rafales km/h</span></div><p class="f-read" aria-hidden="true"></p>' + friseHTML(c, m) + friseTable(c, m) + "</div>";
   }
 
   // Niveau d'alerte d'un jour de Wolfersdorf pour une famille : [type, niveau 1-2, titre]
@@ -1382,7 +1396,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
         '<span class="tl-t">' + vb(deg(d.L.tmin), lc) + "<i>/</i>" + vb(deg(d.L.tmax), lh) + "</span>" +
         '<span class="tl-m">' + sic("drop") + mmShort(d.p) + '</span><span class="tl-m tl-w">' + sic("wind") + vb(String(r0(d.L.gmax)), lw) + "</span></button>";
     });
-    return h + '</div><p class="wk-leg">' + (c.main ? "Pâles : tendance. <b>!</b> vigilance, <b>!!</b> agir. Touchez un jour pour le détail." : "Pâles : tendance. Touchez un jour pour le détail. Informatif : pas d’alerte.") + "</p>";
+    return h + '</div><p class="wk-leg">' + (c.main ? "En pointillés : tendance. <b>!</b> vigilance, <b>!!</b> agir. Touchez un jour pour le détail." : "En pointillés : tendance. Touchez un jour pour le détail. Informatif : pas d’alerte.") + "</p>";
   }
 
   // Zoom du jour : nuit, matin, après-midi, soir dans la même case que les autres vues (la carte ne change pas de hauteur)
