@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="vigie-version" content="0.6.1">
+<meta name="vigie-version" content="0.7.0">
 <meta name="vigie-updated" content="2026-11-29">
 <meta name="theme-color" content="#d3e4ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e151b" media="(prefers-color-scheme: dark)">
@@ -381,6 +381,19 @@ legend.h{font:700 19px/1.2 var(--font-display)}
 .ds-tabbar{filter:drop-shadow(0 8px 16px rgba(20,40,60,.14)) drop-shadow(0 1px 2px rgba(20,40,60,.12))}
 .ds-tabbar .pill{background:radial-gradient(circle at 35% 30%,var(--sage-100),var(--sage-200) 70%);box-shadow:0 6px 12px rgba(29,92,85,.25),inset 0 1px 0 rgba(255,255,255,.6)}
 
+/* Barre compacte (0.7.0, variante B de la planche) : 56 px, la goutte sauge reste dans la barre et glisse d'un onglet à l'autre.
+   Le bord qui avance part le premier, l'autre suit : la goutte s'étire puis se ramasse. Icônes seules (aria-label sur chaque bouton). */
+.ds-tabbar{margin-top:0;padding:0 6px;gap:0;height:56px;align-items:center}
+.ds-tabbar::after{-webkit-mask:none;mask:none;border-radius:24px}
+.ds-tabbar button{min-height:44px}
+.ds-tabbar button svg,.ds-tabbar button[aria-current="page"] svg{transform:none;transition:color .25s}
+.ds-tabbar .tl,.ds-tabbar button[aria-current="page"] .tl{display:none}
+.ds-tabbar .pill{top:7px;bottom:7px;width:auto;height:auto;border-radius:21px;transform:none;left:var(--pl,0);right:var(--pr,100%);box-shadow:0 4px 10px rgba(29,92,85,.22),inset 0 1px 0 rgba(255,255,255,.6);transition:left .42s cubic-bezier(.3,.7,.2,1) var(--dl,0s),right .42s cubic-bezier(.3,.7,.2,1) var(--dr,0s)}
+.ds-tabbar:not(.is-ready) .pill{transition:none}
+@media (prefers-reduced-motion:reduce){.ds-tabbar .pill{transition:none}}
+.app{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+
 /* Mouvements : courts, utiles, jamais bloquants (contenu visible au repos) */
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
@@ -652,6 +665,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 - 0.5.4 · 26/11/2026 · numéro de version affiché en bas de l’onglet Réglages (lu dans la balise meta vigie-version), pour savoir quelle version tourne sur le téléphone.
 - 0.6.0 · 28/11/2026 · carte « météo du jour » sous le ciel, pour Wolfersdorf, Paris et Brest, qu'on fait défiler à gauche et à droite, avec un motif de chaque ville en fond. Onglet Jour (maintenant, prochaines heures, pluie, vent, soleil, frise 24 h lisible au doigt) et onglet Semaine (10 tuiles, zoom nuit / matin / après-midi / soir au toucher). La grille « 10 prochains jours » est remplacée par l'onglet Semaine ; la ligne « Maintenant » et les pastilles quittent le ciel pour la carte. Prototypes de la product designer dans `design/meteo-du-jour/` (option C2 retenue). Règles d'alerte, seuils, arrosage et notifications inchangés.
 - 0.6.1 · 29/11/2026 · audit des règles UX de la product designer sur la carte météo du jour : textes à 12 px minimum, zones tactiles 44 px, plus d'opacité sur du texte (tendance en pointillés, moments passés sur encart), « ! » sur les rafales hors seuil de la frise, vue tableau repliée sous la frise. Rien d'autre ne change.
+- 0.7.0 · 30/11/2026 · barre d'onglets compacte : 66 px en bas au lieu de 109. La bulle ne dépasse plus au-dessus de la barre : une goutte sauge reste dedans et glisse d'un onglet à l'autre en s'étirant (variante B de la planche). Icônes seules, chaque bouton garde son nom pour les lecteurs d'écran. Le bas des pages et le message éphémère descendent d'autant.
 </script>
 
 <script>
@@ -1735,7 +1749,18 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 
   /* ---------- Onglets ---------- */
   const bar = $("tabbar");
-  const place = () => { const a = bar.querySelector('[aria-current="page"]'); if (!a) return; const r = a.getBoundingClientRect(), rb = bar.getBoundingClientRect(); bar.style.setProperty("--nx", (r.left - rb.left + r.width / 2) + "px"); };
+  let lastX = null;
+  const place = () => {
+    const a = bar.querySelector('[aria-current="page"]'); if (!a) return;
+    const r = a.getBoundingClientRect(), rb = bar.getBoundingClientRect(), x = r.left - rb.left + r.width / 2, w = 58;
+    // Le bord qui avance part le premier, l'autre suit avec 0,12 s de retard : la goutte s'étire puis se ramasse.
+    const right = lastX !== null && x > lastX;
+    bar.style.setProperty("--dl", right ? ".12s" : "0s"); bar.style.setProperty("--dr", right ? "0s" : ".12s");
+    bar.style.setProperty("--pl", (x - w / 2) + "px"); bar.style.setProperty("--pr", (rb.width - x - w / 2) + "px");
+    bar.style.setProperty("--nx", x + "px");
+    if (lastX === null) requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add("is-ready")));
+    lastX = x;
+  };
   const go = name => {
     document.querySelectorAll(".page").forEach(p => { p.hidden = p.dataset.tab !== name; });
     bar.querySelectorAll("button").forEach(b => { if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
