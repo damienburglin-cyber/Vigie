@@ -43,6 +43,7 @@ class Notify(unittest.TestCase):
         self.assertTrue(msgs[0]["title"].startswith("Pluie"))
         self.assertIn("rentrer la chatte avant 13 h", msgs[0]["body"])
         self.assertIn("parapluie", msgs[0]["body"])
+        self.assertTrue(notify.payload("t", msgs[0])["icon"].endswith("marmot-pluie.png"))
 
     def test_quiet_evening_sends_nothing(self):
         self.assertEqual([], notify.build_messages(data(), EVENING, {}))

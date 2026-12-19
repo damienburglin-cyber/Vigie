@@ -170,6 +170,14 @@ def tip_for(d):
     return " ".join(out[:2])
 
 
+def mood_for(d):
+    """Humeur de la marmotte pour l'icône de la notification (même ordre que l'app)."""
+    if d["tmin"] <= 0: return "gel"
+    if d["tmax"] >= S["hot"]: return "chaud"
+    if sum(x["p"] for x in d["live"]) >= 1: return "pluie"
+    return "vent" if d["gmax"] >= S["gust"] else "calme"
+
+
 def when_fr(date, today):
     n = (d_of(date) - today).days
     return "aujourd'hui" if n == 0 else "demain" if n == 1 else "après-demain" if n == 2 else "dans %d jours" % n
@@ -264,7 +272,7 @@ def build_messages(data, now, state):
             tip = tip_for(tdy)
             if tip: body.append(tip)
             elif not todo: body.append("Rien à faire. Bonne journée.")
-            once(ts + ":day", dict(title="%s · %s à %s" % (SKY[sky][0], deg(tdy["tmin"]), deg(tdy["tmax"])), body="\n".join(body), tags=SKY[sky][1], prio=prio))
+            once(ts + ":day", dict(title="%s · %s à %s" % (SKY[sky][0], deg(tdy["tmin"]), deg(tdy["tmax"])), body="\n".join(body), tags=SKY[sky][1], prio=prio, mood=mood_for(tdy)))
     else:
         # Soir : la nuit qui vient et demain
         night_cut = [x for x in (tdy["live"] if tdy else []) if x["h"] >= 18 and x["t"] <= S["cut"]]
@@ -287,7 +295,7 @@ def prune(state, today):
 
 def payload(topic, m):
     return {"topic": topic, "title": m["title"], "message": m["body"], "tags": [m["tags"]], "priority": m["prio"],
-            "click": APP_URL, "icon": APP_URL + "icon-192.png",
+            "click": APP_URL, "icon": APP_URL + ("marmot-%s.png" % m["mood"] if m.get("mood") else "icon-192.png"),
             "actions": [{"action": "view", "label": "Ouvrir", "url": APP_URL}, {"action": "view", "label": "14 jours", "url": APP_URL + "#14j"}]}
 
 

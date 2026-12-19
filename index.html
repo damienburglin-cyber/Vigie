@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="vigie-version" content="1.0.0">
+<meta name="vigie-version" content="1.0.1">
 <meta name="vigie-updated" content="2026-12-19">
 <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a101a" media="(prefers-color-scheme: dark)">
@@ -47,6 +47,7 @@ small,.muted{color:var(--muted);font-size:13px}
 .act div{flex:1}.act b{display:block}.act small{display:block}
 .btn{border:1px solid var(--line);padding:0 14px;font-weight:600;font-size:14px;flex:none}
 .tip{font-weight:500}
+.tipcard{display:flex;align-items:center;gap:12px}.tipcard img{width:64px;height:64px;border-radius:12px;flex:none}.tipcard h2{margin-bottom:2px}
 .chart{width:100%;display:block;font:600 11px Inter,system-ui,sans-serif}
 .chart text{fill:var(--ink)}.chart .m{fill:var(--muted)}.chart .b{fill:var(--blue)}
 .line{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
@@ -92,7 +93,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
   <section class="page" id="p-today">
     <div id="nowBox"></div>
     <div id="actions" class="page"></div>
-    <div class="card" id="tipBox" hidden><h2>Conseil</h2><p class="tip" id="tip"></p></div>
+    <div class="card tipcard" id="tipBox" hidden><img id="tipImg" alt="" width="64" height="64"><div><h2>Conseil</h2><p class="tip" id="tip"></p></div></div>
     <div class="card" id="chartBox" hidden><h2>24 heures</h2><div id="chart"></div></div>
     <div class="card" id="waterBox" hidden><h2>Arrosage</h2><div id="water"></div></div>
     <div class="card" id="soonBox" hidden><h2>À venir</h2><div id="soon"></div></div>
@@ -211,6 +212,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 - 0.6.0 · 28/11/2026 · carte « météo du jour » sous le ciel, pour Wolfersdorf, Paris et Brest, qu'on fait défiler à gauche et à droite, avec un motif de chaque ville en fond. Onglet Jour (maintenant, prochaines heures, pluie, vent, soleil, frise 24 h lisible au doigt) et onglet Semaine (10 tuiles, zoom nuit / matin / après-midi / soir au toucher). La grille « 10 prochains jours » est remplacée par l'onglet Semaine ; la ligne « Maintenant » et les pastilles quittent le ciel pour la carte. Prototypes de la product designer dans `design/meteo-du-jour/` (option C2 retenue). Règles d'alerte, seuils, arrosage et notifications inchangés.
 - 0.6.1 · 29/11/2026 · audit des règles UX de la product designer sur la carte météo du jour : textes à 12 px minimum, zones tactiles 44 px, plus d'opacité sur du texte (tendance en pointillés, moments passés sur encart), « ! » sur les rafales hors seuil de la frise, vue tableau repliée sous la frise. Rien d'autre ne change.
 - 0.7.0 · 30/11/2026 · barre d’onglets compacte (66 px), remplacée dès la 1.0.0.
+- 1.0.1 · 19/12/2026 · marmotte à côté du conseil, qui change avec le temps (aussi icône de la météo du matin).
 - 1.0.0 · 19/12/2026 · refonte sobre et simplifiée (maquette R), marmotte en icône, 14 jours, Paris et Brest en sélecteur, notifications réécrites avec météo du jour. Règles d'alerte et d'arrosage inchangées.
 
 </script>
@@ -364,6 +366,15 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
     return out.slice(0, 2).join(" ");
   }
 
+  // Humeur de la marmotte à côté du conseil (même ordre que le texte)
+  function moodFor(next) {
+    const t = next.map(x => x.t);
+    if (mn(t) <= 0) return "gel";
+    if (mx(t) >= S.hot) return "chaud";
+    if (next.reduce((a, x) => a + x.p, 0) >= 1) return "pluie";
+    return mx(next.map(x => x.g)) >= S.gust ? "vent" : "calme";
+  }
+
   /* ---------- Arrosage (saison 15 avril → 15 octobre) ---------- */
   const PLANTS = [
     { id: "succ", name: "Plantes grasses", cap: 25, kc: 0.3, trigger: 3, minGap: 10, rainWait: 3, how: "le matin, au pied, sans mouiller les feuilles" },
@@ -467,7 +478,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
       $("actions").append(el("div", { class: "act" }, el("img", { src: "icon-192.png", alt: "" }), el("div", {}, el("b", { text: a.title }), el("small", { text: a.sub })), b));
     });
 
-    $("tipBox").hidden = false; $("tip").textContent = tipFor(next);
+    $("tipBox").hidden = false; $("tip").textContent = tipFor(next); $("tipImg").src = "marmot-" + moodFor(next) + ".png";
     $("chartBox").hidden = false; $("chart").innerHTML = chart(next);
     renderWater(c.main);
 
