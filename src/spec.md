@@ -74,6 +74,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 - 0.6.0 · 28/11/2026 · carte « météo du jour » sous le ciel, pour Wolfersdorf, Paris et Brest, qu'on fait défiler à gauche et à droite, avec un motif de chaque ville en fond. Onglet Jour (maintenant, prochaines heures, pluie, vent, soleil, frise 24 h lisible au doigt) et onglet Semaine (10 tuiles, zoom nuit / matin / après-midi / soir au toucher). La grille « 10 prochains jours » est remplacée par l'onglet Semaine ; la ligne « Maintenant » et les pastilles quittent le ciel pour la carte. Prototypes de la product designer dans `design/meteo-du-jour/` (option C2 retenue). Règles d'alerte, seuils, arrosage et notifications inchangés.
 - 0.6.1 · 29/11/2026 · audit des règles UX de la product designer sur la carte météo du jour : textes à 12 px minimum, zones tactiles 44 px, plus d'opacité sur du texte (tendance en pointillés, moments passés sur encart), « ! » sur les rafales hors seuil de la frise, vue tableau repliée sous la frise. Rien d'autre ne change.
 - 0.7.0 · 30/11/2026 · barre d’onglets compacte (66 px), remplacée dès la 1.0.0.
+- 1.1.1 · 19/12/2026 · graphique 24 h : courbe du vent et des rafales.
 - 1.1.0 · 19/12/2026 · le fond suit de nouveau le temps dehors (soleil, éclaircies, couvert, brouillard, pluie, neige, orage, nuit, gel, chaleur), en dégradé sobre ; demande du propriétaire.
 - 1.0.2 · 19/12/2026 · rien ne dépasse plus en largeur sur petit écran.
 - 1.0.1 · 19/12/2026 · marmotte à côté du conseil, qui change avec le temps (aussi icône de la météo du matin).

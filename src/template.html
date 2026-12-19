@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="vigie-version" content="1.1.0">
+<meta name="vigie-version" content="1.1.1">
 <meta name="vigie-updated" content="2026-12-19">
 <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a101a" media="(prefers-color-scheme: dark)">
@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--ink:#0f1a2a;--muted:#526072;--card:#fff;--page:#f2f4f7;--line:#e3e7ee;--blue:#1f5fd1;--warn:#ffc933;--warm:#d9772b;--sun:#d99400;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--ink:#eef2f8;--muted:#9fadc0;--card:#151d2b;--page:#0a101a;--line:#253046;--blue:#6ea2ff;--warm:#f0a060;--sun:#ffc54d;color-scheme:dark}}
+:root{--ink:#0f1a2a;--muted:#526072;--card:#fff;--page:#f2f4f7;--line:#e3e7ee;--blue:#1f5fd1;--warn:#ffc933;--warm:#d9772b;--sun:#d99400;--wind:#6b3fa0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#eef2f8;--muted:#9fadc0;--card:#151d2b;--page:#0a101a;--line:#253046;--blue:#6ea2ff;--warm:#f0a060;--sun:#ffc54d;--wind:#c39bf0;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0;margin:0}
 [hidden]{display:none!important}
 html,body{overflow-x:hidden;max-width:100%}
@@ -50,7 +50,14 @@ small,.muted{color:var(--muted);font-size:13px}
 .tip{font-weight:500}
 .tipcard{display:flex;align-items:center;gap:12px}.tipcard img{width:64px;height:64px;border-radius:12px;flex:none}.tipcard h2{margin-bottom:2px}
 .chart{width:100%;display:block;font:600 11px Inter,system-ui,sans-serif}
-.chart text{fill:var(--ink)}.chart .m{fill:var(--muted)}.chart .b{fill:var(--blue)}
+.chart polyline{fill:none;stroke-width:2.5;stroke-linejoin:round}
+.chart .temp-l{stroke:var(--warm)}.chart .wind-l{stroke:var(--wind)}.chart .gust-l{stroke:var(--wind);stroke-width:1.5;stroke-dasharray:4 3}
+.chart .sep-l{stroke:var(--line)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--muted)}
+.k:before{content:"";display:inline-block;width:14px;height:0;border-top:3px solid var(--warm);vertical-align:middle;margin-right:5px}
+.k.rainbar:before{width:8px;height:10px;border:0;background:var(--blue);opacity:.55}
+.k.wind:before{border-color:var(--wind)}.k.gust:before{border-top:2px dashed var(--wind)}
+.chart text{fill:var(--ink)}.chart .w{fill:var(--wind)}.chart .m{fill:var(--muted)}.chart .b{fill:var(--blue)}
 .line{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .line:first-of-type{border-top:0}.line b{display:block}.line>div{flex:1}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:none}
@@ -353,20 +360,25 @@ body[data-sky=sun]{--sky:#bfe0fb}body[data-sky=part]{--sky:#cfe2f5}body[data-sky
   function chart(next) {
     const n = next.length, W = 336, X = i => 16 + i * (W - 32) / Math.max(1, n - 1);
     const t = next.map(x => x.t), lo = mn(t), r = mx(t) - lo || 1, Y = v => 66 - (v - lo) / r * 28;
-    let s = '<svg class="chart" viewBox="0 0 336 156" role="img" aria-label="Température de ' + deg(lo) + " à " + deg(mx(t)) + ', risque de pluie et vent sur 24 heures">';
+    // Vent et rafales partagent la même échelle, au moins 0 à 40 km/h pour qu'un temps calme reste plat
+    const top = Math.max(40, mx(next.map(x => x.g))), Z = v => 164 - v / top * 38;
+    const line = (vals, f, cls) => '<polyline class="' + cls + '" points="' + vals.map((v, i) => X(i) + "," + f(v)).join(" ") + '"/>';
+    let s = '<svg class="chart" viewBox="0 0 336 216" role="img" aria-label="Température de ' + deg(lo) + " à " + deg(mx(t)) + ", vent jusqu’à " + r0(mx(next.map(x => x.w))) + " km/h, rafales jusqu’à " + r0(mx(next.map(x => x.g))) + ' km/h, sur 24 heures">';
     next.forEach((x, i) => {
       const pp = x.pp != null ? x.pp : x.p > 0 ? 100 : 0;
       if (pp >= 5) s += '<rect class="b" x="' + (X(i) - 4) + '" y="' + (102 - pp * 0.26) + '" width="8" height="' + pp * 0.26 + '" opacity=".55" rx="1.5"/>';
     });
-    s += '<polyline fill="none" stroke="var(--warm)" stroke-width="2.5" stroke-linejoin="round" points="' + t.map((v, i) => X(i) + "," + Y(v)).join(" ") + '"/>';
+    s += line(t, Y, "temp-l") + '<line class="sep-l" x1="0" x2="336" y1="112" y2="112"/>' +
+      line(next.map(x => x.g), Z, "gust-l") + line(next.map(x => x.w), Z, "wind-l");
     for (let i = 0; i < n; i += 3) {
       const x = next[i], k = kindOf(x.code, x.h < 7 || x.h >= 19);
       s += ico(k).replace("<svg ", '<svg x="' + (X(i) - 11) + '" y="0" width="22" height="22" ') +
         '<text x="' + X(i) + '" y="' + (Y(x.t) - 6) + '" text-anchor="middle">' + deg(x.t) + "</text>" +
-        '<text x="' + X(i) + '" y="120" text-anchor="middle">' + r0(x.w) + "</text>" +
-        '<text class="m" x="' + X(i) + '" y="138" text-anchor="middle">' + h(x.h) + "</text>";
+        '<text class="w" x="' + X(i) + '" y="180" text-anchor="middle">' + r0(x.w) + "</text>" +
+        '<text class="m" x="' + X(i) + '" y="194" text-anchor="middle">' + r0(x.g) + "</text>" +
+        '<text class="m" x="' + X(i) + '" y="212" text-anchor="middle">' + h(x.h) + "</text>";
     }
-    return s + '<text class="m" x="0" y="154">Courbe : température · barres : pluie · chiffres : vent km/h</text></svg>';
+    return s + '</svg><p class="keys"><span class="k heatline">température</span><span class="k rainbar">risque de pluie</span><span class="k wind">vent km/h</span><span class="k gust">rafales km/h</span></p>';
   }
 
   const sourceOf = c => c.main ? DATA : CITY && CITY.list ? CITY.list[CITIES.indexOf(c) - 1] : null;
