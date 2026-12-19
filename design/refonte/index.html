@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigie : la refonte, 3 personnages, 3 ADN, 3 maquettes</title>
+<meta name="claude:search" content="Propositions de refonte de Vigie, une petite app météo pour la maison : trois personnages, trois identités visuelles et trois maquettes de téléphone. Des boutons changent le personnage, les couleurs, le temps et le mode clair ou sombre.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#f4f5f2,#111416);--pc:light-dark(#fff,#1b2023);--pi:light-dark(#1d2523,#e9efec);--pm:light-dark(#4d5a57,#a7b5b0);--pl:light-dark(#d9dedb,#2f383b);--pa:light-dark(#1d5c55,#8fd8c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--pi);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:12px 8px 60px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}h2{font-size:22px;margin:40px 0 8px}h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}.mut{color:var(--pm);font-size:14px}a{color:var(--pa)}
+.bar{position:sticky;top:0;z-index:20;background:var(--pg);border-bottom:1px solid var(--pl);padding:6px 4px;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}
+.sel{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}.sel>b{font-size:12px;color:var(--pm);min-width:40px}
+.sel button{font:700 14px "Atkinson Hyperlegible",system-ui,sans-serif;min-width:44px;min-height:44px;padding:0 6px;border-radius:12px;border:1px solid var(--pl);background:var(--pc);color:var(--pi);cursor:pointer}
+.sel button[aria-pressed=true]{background:var(--pa);border-color:var(--pa);color:var(--pg)}
+@media (max-width:600px){.bar{position:static}}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.box{background:var(--pc);border:1px solid var(--pl);border-radius:18px;padding:14px;min-width:0}
+.box.reco{outline:3px solid var(--pa)}
+.badge{display:inline-block;font-size:12px;font-weight:700;background:var(--pa);color:var(--pg);border-radius:99px;padding:1px 9px;vertical-align:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end;justify-content:space-between;margin:8px 0;padding-top:14px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--pm)}
+.sw{display:flex;gap:4px;margin:6px 0}.sw i{flex:1;height:34px;border-radius:8px;border:1px solid var(--pl);font-style:normal}
+.appic{width:60px;height:60px;border-radius:15px;display:grid;place-items:center;overflow:hidden}
+.appic .pet{width:50px;height:50px}.appic .pet *,.nic .pet *{animation:none!important}
+
+/* ===== mascotte : contrat de mascot-reference.html ===== */
+.pet{display:block;flex-shrink:0}.pet--sm{width:34px;height:34px}.pet--md{width:58px;height:58px}.pet--lg{width:92px;height:92px}.pet--xl{width:128px;height:128px}
+.pet-svg{width:100%;height:100%;overflow:visible}
+.pet-figure{animation:petBob 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.is-cheer .pet-figure{animation:petHop .5s ease-in-out infinite}
+.pet-shell{fill:var(--pet-shell);stroke:var(--pet-shell-line);stroke-width:1.6}
+.pet-detail{fill:var(--pet-accent)}.pet-screen{fill:var(--pet-screen)}
+.pet-line{fill:none;stroke:var(--pet-shell-line);stroke-width:2;stroke-linecap:round}
+.pet-eye{fill:var(--pet-eye);transform-box:fill-box;transform-origin:center;animation:petBlink 4.6s ease-in-out infinite}
+.pet-lean-g{transform-box:fill-box;transform-origin:bottom center;transition:transform .35s ease}
+.is-think .pet-lean-g{transform:rotate(-6deg)}
+.is-focus .pet-lean-g{transform:translateY(-1px)}
+.wx-vent .pet-lean-g{transform:rotate(7deg)}
+.pet-ring{fill:none;stroke:var(--ring,#1d5c55);stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:petPulse 2.8s ease-out infinite;opacity:0}
+.pet-ring-2{animation-delay:.55s}.pet-ring-3{animation-delay:1.1s}
+.pet-spark{stroke:var(--ring,#1d5c55);stroke-width:2.6;stroke-linecap:round;opacity:0;transform-box:fill-box;transform-origin:center}
+.is-cheer .pet-spark{animation:petSpark .65s ease-out infinite}
+.acc{display:none}.wx-gel .a-gel,.wx-chaleur .a-chaleur,.wx-vent .a-vent,.wx-pluie .a-pluie{display:inline}
+.wx-chaleur .pet-eye{animation:none;transform:scaleY(.45)}
+@keyframes petBob{50%{transform:translateY(-3px)}}
+@keyframes petHop{40%{transform:translateY(-8px)}60%{transform:translateY(0)}78%{transform:translateY(-2px)}}
+@keyframes petBlink{0%,88%,100%{transform:scaleY(1)}92%{transform:scaleY(.12)}}
+@keyframes petPulse{0%{opacity:.5;transform:scale(.7)}70%,100%{opacity:0;transform:scale(1.15)}}
+@keyframes petSpark{35%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== téléphones ===== */
+.trio{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start}
+.ph{width:100%;max-width:375px;min-width:0}.ph>small{display:block;font-weight:700;margin:0 0 4px;color:var(--pm)}
+.scr{height:760px;border-radius:34px;border:6px solid #20262a;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--fb)}
+.body{flex:1;min-height:0;overflow-y:auto;padding:14px 12px 0;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.body>*{flex:none}
+.scr h4{font:var(--fw) 28px/1.1 var(--fd);margin:0;text-wrap:balance}
+.scr h5{font:var(--fw) 19px/1.15 var(--fd);margin:6px 0 0;color:var(--hi)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--hi);min-height:36px}
+.top b{font:var(--fw) 22px var(--fd)}.top span{font-size:14px}.top .gear{font-size:22px}
+.cities{display:flex;gap:6px}.cities span{flex:1;text-align:center;min-height:36px;display:grid;place-items:center;border-radius:99px;font-size:14px;color:var(--hi);border:1px solid currentColor}
+.cities span.on{background:var(--card);color:var(--ink);border-color:var(--card);font-weight:700}
+.card{background:var(--card);color:var(--ink);border-radius:var(--rad);padding:12px;box-shadow:var(--sh)}
+.hi{color:var(--hi)}.sub{color:var(--mut);font-size:16px;margin:0}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:var(--rad);background:var(--acc);color:var(--acc-ink);font:700 17px var(--fb);cursor:pointer}
+.big{font:var(--fw) 72px/1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.line{display:flex;gap:10px;align-items:center}.line>div{flex:1;min-width:0}
+.hours{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-variant-numeric:tabular-nums}
+.hours span{font-size:13px;color:var(--mut);display:block}.hours i{font-style:normal;font-size:24px;display:block}.hours b{font-size:19px}
+.todo{display:flex;gap:10px;align-items:center;min-height:52px;border-top:1px solid var(--line)}
+.todo>span{font-size:26px}.todo div{flex:1;min-width:0;line-height:1.3}.todo small{display:block;color:var(--mut);font-size:14px}
+.todo button{width:64px;min-height:44px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);font:700 15px var(--fb);cursor:pointer}
+.todo button.done{background:var(--acc);color:var(--acc-ink)}
+/* 14 jours, liste + barres */
+details{border-bottom:1px solid var(--line)}details:last-child{border:0}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:58px 40px 34px 1fr 34px;gap:5px;align-items:center;min-height:46px;font-variant-numeric:tabular-nums}
+summary::-webkit-details-marker{display:none}
+summary i{font-style:normal;font-size:21px;line-height:1.1;text-align:center}summary i small{display:block;font:11px var(--fb);color:var(--mut)}
+summary .lo{color:var(--mut);text-align:right}summary .hiv{font-weight:700;text-align:right}
+summary .tr{height:9px;border-radius:9px;background:var(--line);position:relative}summary .tr u{position:absolute;top:0;bottom:0;border-radius:9px}
+summary em{grid-column:2/-1;justify-self:start;font-style:normal;font-size:13px;font-weight:700;margin:-6px 0 6px;padding:0 8px;border-radius:99px;border:1.5px solid var(--acc)}
+.mom{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:14px;padding:4px 0 10px}.mom span{display:block;font-size:12px;color:var(--mut)}
+/* fil */
+.tl{border-left:3px solid var(--line);margin-left:9px;padding-left:15px;display:flex;flex-direction:column;gap:10px}
+.tl .card{position:relative}.tl .card::before{content:"";position:absolute;left:-24px;top:16px;width:15px;height:15px;border-radius:50%;background:var(--acc)}
+.when{font:700 14px var(--fb);color:var(--mut);margin:0 0 2px}.tl h3{font:var(--fw) 20px/1.15 var(--fd);margin:0 0 4px}
+/* calendrier */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);color:var(--ink);border-radius:10px;text-align:center;padding:5px 0;min-height:104px;font-variant-numeric:tabular-nums;border:2px solid transparent}
+.cal button[aria-pressed=true]{border-color:var(--acc)}.cal button:focus-visible{outline:3px solid var(--acc)}
+.cal span{display:block;font-size:12px;color:var(--mut)}.cal i{display:block;font-style:normal;font-size:19px}.cal b{display:block;font-size:17px}.cal em{display:block;font-style:normal;font-size:14px;min-height:22px}
+/* ciel */
+.sky{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:var(--hi);padding:14px 12px 0;gap:8px}
+.sky>*{flex:none;width:100%}.sky .pet{width:110px;align-self:center}.sky .big{font-size:96px}
+.sheet{background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:14px 12px;width:auto!important;align-self:stretch;margin:0 -12px;text-align:left}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-top:1px solid var(--line);flex:none}
+.tabs span{min-height:56px;display:grid;place-items:center;font-size:15px;color:var(--mut)}.tabs span.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+/* notifications */
+.nt{flex:1;min-height:0;overflow-y:auto;background:linear-gradient(170deg,#28323a,#0f1417);color:#fff;font-family:Roboto,system-ui,sans-serif;padding:22px 10px;display:flex;flex-direction:column;gap:10px}
+.clock{font-size:52px;text-align:center;font-weight:300;line-height:1.1}.clock small{display:block;font-size:14px}
+.n{background:light-dark(#fdfdfd,#2a2f33);color:light-dark(#17191a,#eceff0);border-radius:22px;padding:12px 14px;font-size:14px;line-height:1.4}
+.n header{font-size:12px;opacity:.75;margin-bottom:6px}
+.n .nb{display:flex;gap:10px;align-items:flex-start}.n .nb>div:first-child{flex:1;min-width:0}.n b{display:block;font-size:15px}.n pre{margin:2px 0 0;font:inherit;white-space:pre-wrap}
+.nic{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none;display:grid;place-items:center}.nic .pet{width:40px;height:40px}
+.n footer{display:flex;gap:18px;margin-top:8px;font-weight:700;color:light-dark(#1d5c55,#8fd8c6)}.n footer span{min-height:32px;display:flex;align-items:center}
+table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid var(--pl);text-align:left;padding:6px 4px;vertical-align:top}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<main>
+<h1>Vigie, pour vous deux</h1>
+<p>Une question, cinq secondes : <b>quel temps, et qu’est-ce que je dois faire ?</b> Choisis un personnage (1, 2, 3), un ADN (A, B, C) et un temps : tout s’applique aux maquettes X, Y, Z.</p>
+<p class="mut">Ma reco : <b>1 + A + X</b> (détails en bas). Rien n’est décidé, c’est toi qui choisis. Données d’exemple inventées ; l’arrosage n’apparaît que l’été, quand il faut agir.</p>
+
+<h2>Ce que font les apps qu’on aime</h2>
+<div class="box"><table>
+<tr><th>App</th><th>Ce qu’on reprend</th></tr>
+<tr><td>Météo d’Apple</td><td>Barres min → max, fond qui suit le ciel, vues d’un coup d’œil (<a href="https://macrumors.com/2026/06/11/ios-27-weather-app-forecast-views">iOS 27</a>).</td></tr>
+<tr><td>CARROT</td><td>Une voix, une personnalité, une mise en page nette (<a href="https://www.macworld.com/article/3527412/the-best-iphone-weather-apps.html">Macworld</a>).</td></tr>
+<tr><td>Yahoo Météo</td><td>Simplicité et courtes phrases (<a href="https://www.fastcompany.com/91581251/yahoo-weather-app-redesign">Fast Company</a>).</td></tr>
+<tr><td>Météo-France</td><td>15 jours ; design jugé daté (étude PM).</td></tr>
+<tr><td>(Not Boring) Weather</td><td>L’image qui joue la météo (étude PM).</td></tr>
+</table><p class="mut">Recherche rapide : aucun palmarès de prix vérifié. Détail dans <code>etude-pm.md</code>.</p></div>
+
+<h2>1 · 2 · 3 : le personnage</h2>
+<p class="mut">Le contrat de tes autres mascottes : 34, 58, 92 px, flottement, clignement, onde, mouvement réduit respecté. L’humeur suit le temps.</p>
+<div class="grid" id="chars"></div>
+
+<h2>A · B · C : l’ADN</h2>
+<div class="grid" id="dnas"></div>
+
+<h2>X · Y · Z : les maquettes</h2>
+<div id="mocks"></div>
+
+<h2>Notifications : ce que ntfy permet</h2>
+<div class="box">
+<p>Un titre, un texte brut (retours à la ligne oui, gras et tableaux non sur téléphone), des emojis placés devant le titre par les « tags », une priorité, jusqu’à 3 boutons, et une icône (Android seulement, pas iPhone).</p>
+<p>La météo du jour part chaque matin vers 7 h (priorité 3), même quand il n’y a rien à faire ; l’envoi par GitHub Actions peut avoir du retard. À part : seulement l’urgent (couper l’eau, tempête) et l’annonce d’un nouvel épisode. Un bouton « C’est fait » partagé entre vos deux téléphones demanderait un petit serveur : je ne l’ai pas mis.</p>
+</div>
+
+<h2>Ma recommandation</h2>
+<div class="box reco">
+<h3>1 · A · X</h3>
+<p><b>1, la chatte guetteuse</b> : c’est votre histoire, elle a une vraie raison d’être (le vent) et reste lisible à 34 px.</p>
+<p><b>A, le voisin prévoyant</b> : garde ce qui marche (collines, vert sapin, ciel) avec une police conçue pour la lisibilité.</p>
+<p><b>X</b> : suit l’étude PM à la lettre (3 blocs, 2 onglets, liste de 14 jours). La plus simple à prendre en main.</p>
+<p class="mut">Au-delà de 7 jours, c’est marqué « Tendance ». Open-Meteo va jusqu’à 16 jours : 14 rentrent, y compris pour Paris et Brest (aujourd’hui limités à 10).</p>
+</div>
+</main>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const st={p:1,d:"A",wx:"gel",t:"auto",sel:0};
+const WX={calm:"Calme",gel:"Gel",chaleur:"Chaud",vent:"Vent",pluie:"Pluie"};
+
+/* ---------- personnages ---------- */
+const CH={
+1:{name:"La chatte guetteuse",pitch:"Elle veille à la fenêtre. Quand le vent se lève, elle file sous son plaid : on comprend sans lire.",
+ vars:"--pet-shell:#f4b877;--pet-shell-line:#8a5427;--pet-accent:#b5672c;--pet-screen:#fff6e8;--pet-eye:#26333a",top:20,neck:66,
+ art:`<path style="fill:none;stroke:#b5672c;stroke-width:8;stroke-linecap:round" d="M72 84C92 86 95 68 86 62"/>
+ <path class="pet-shell" d="M26 88C20 70 24 60 30 56C20 46 20 34 24 30L23 12L40 22Q50 19 60 22L77 12L76 30C80 34 80 46 70 56C76 60 80 70 74 88Z"/>
+ <path class="pet-detail" d="M27 18l9 6-9 5zM73 18l-9 6 9 5zM46 22l2 9 2-9zM53 22l1 7 3-6z"/>
+ <ellipse class="pet-screen" cx="50" cy="49" rx="17" ry="11"/>
+ <ellipse class="pet-eye" cx="39" cy="39" rx="4" ry="5.5"/><ellipse class="pet-eye" cx="61" cy="39" rx="4" ry="5.5"/>
+ <path class="pet-detail" d="M46.5 45h7L50 49z"/><path class="pet-line" d="M50 49q-3 5-7 2M50 49q3 5 7 2M33 47l-13-2M33 51l-12 3M67 47l13-2M67 51l12 3M40 88v-9M60 88v-9"/>`,
+ extra:`<g class="acc a-vent"><path style="fill:#6d4a80" d="M14 92Q16 64 34 68Q50 76 66 68Q84 64 86 92Z"/><path style="fill:none;stroke:#e9ddf2;stroke-width:2" d="M24 92l6-20M46 92V74M68 92l-4-21M18 82h64"/></g>`},
+2:{name:"Hulotte, la chouette",pitch:"La vigie de nuit : elle voit venir le gel pendant que vous dormez. Calme et sage.",
+ vars:"--pet-shell:#9a7b5f;--pet-shell-line:#4f3b2b;--pet-accent:#e8a23c;--pet-screen:#f7ecd9;--pet-eye:#1f2a30",top:18,neck:58,
+ art:`<path class="pet-shell" d="M20 52C20 36 22 26 22 12L36 22Q50 16 64 22L78 12C78 26 80 36 80 52C80 78 68 88 50 88S20 78 20 52Z"/>
+ <circle class="pet-screen" cx="37" cy="40" r="14"/><circle class="pet-screen" cx="63" cy="40" r="14"/>
+ <ellipse class="pet-screen" cx="50" cy="72" rx="17" ry="13"/>
+ <circle class="pet-eye" cx="38" cy="41" r="6.5"/><circle class="pet-eye" cx="62" cy="41" r="6.5"/>
+ <path class="pet-detail" d="M45 50h10l-5 9zM38 87h8v6h-8zM54 87h8v6h-8z"/>
+ <path class="pet-line" d="M21 50q-4 18 9 28M79 50q4 18-9 28M42 70l4 4 4-4 4 4 4-4M46 79l4 4 4-4"/>`,extra:""},
+3:{name:"Gigi, la cigogne",pitch:"L’Alsace sur sa cheminée. Elle regarde loin : c’est elle qui annonce ce qui arrive.",
+ vars:"--pet-shell:#fdfcf8;--pet-shell-line:#59636a;--pet-accent:#d9482f;--pet-screen:#2b3238;--pet-eye:#1c2428",top:14,neck:49,
+ art:`<path class="pet-detail" d="M43 72h4v16h-4zM55 72h4v16h-4z"/>
+ <path class="pet-shell" d="M42 44C40 56 22 56 16 70C28 82 70 82 76 66C80 54 66 52 62 44Z"/>
+ <path class="pet-screen" d="M16 70C28 66 40 68 52 62C50 76 30 80 16 70Z"/>
+ <circle class="pet-shell" cx="51" cy="32" r="18"/>
+ <path class="pet-detail" d="M63 34L96 46L62 43Z"/>
+ <ellipse class="pet-eye" cx="46" cy="29" rx="3.6" ry="4.8"/><ellipse class="pet-eye" cx="60" cy="29" rx="3.6" ry="4.8"/>
+ <path style="fill:#a5713f;stroke:#6b4524;stroke-width:1.5" d="M26 84h50l-6 10H32Z"/><path style="fill:none;stroke:#e2bc85;stroke-width:2" d="M30 88l18 3M52 87l18 4"/>`,extra:""}};
+
+function acc(c){const n=c.neck,t=c.top;return `
+<g class="acc a-gel"><path style="fill:#c2384a" d="M30 ${n-6}q20 9 40 0l1 8q-21 10-42 0z"/><path style="fill:#c2384a" d="M60 ${n}l10 18-9 3-7-19z"/>
+<path style="stroke:#5b93c4;stroke-width:2;stroke-linecap:round" d="M9 22v14M3 25l12 8M15 25l-12 8M90 58v12M85 61l10 6M95 61l-10 6"/></g>
+<g class="acc a-chaleur"><circle cx="90" cy="12" r="9" style="fill:#f5ad2e"/><path style="fill:#4aa3d8" d="M16 30q9 11 0 14q-9-3 0-14z"/></g>
+<g class="acc a-vent" style="fill:none;stroke:#8a6aa8;stroke-width:3;stroke-linecap:round"><path d="M-4 32q6-5 12 0t12 0M-6 46q6-5 12 0t12 0M-2 60q5-5 10 0t10 0"/></g>
+<g class="acc a-pluie"><path style="fill:#1f7a8c" d="M16 ${t+4}Q50 ${t-30} 84 ${t+4}q-9-6-17 0q-8-6-17 0q-9-6-17 0q-8-6-17 0z"/>
+<path style="stroke:#3c93c2;stroke-width:2.5;stroke-linecap:round" d="M8 40l-3 7M92 36l-3 7M10 64l-3 7M93 62l-3 7"/></g>`;}
+const STATE={calm:"is-idle",gel:"is-focus",chaleur:"is-think",vent:"is-focus",pluie:"is-think"};
+function pet(p,size,wx,cls){const c=CH[p],ay=c.top-8;return `<div class="pet pet--${size} ${cls||STATE[wx]} wx-${wx}" style="${c.vars}" role="img" aria-label="${c.name}, ${WX[wx]}"><svg viewBox="0 0 100 100" class="pet-svg">
+<circle class="pet-ring pet-ring-3" cx="50" cy="${ay}" r="14"/><circle class="pet-ring pet-ring-2" cx="50" cy="${ay}" r="10"/><circle class="pet-ring pet-ring-1" cx="50" cy="${ay}" r="6"/>
+<g class="pet-spark"><path d="M50 -4v7M28 8l7 4M72 8l-7 4"/></g>
+<g class="pet-figure"><g class="pet-lean-g">${c.art}${acc(c)}${c.extra}</g></g></svg></div>`;}
+
+/* ---------- ADN ---------- */
+const ld=(a,b)=>`light-dark(${a},${b})`;
+const DNA={
+A:{name:"Le voisin prévoyant",intent:"Celui qui passe la tête par la haie : il dit quoi faire et quand, sans dramatiser.",say:"« Ça gèle cette nuit. Coupe l’eau avant d’aller te coucher. »",
+ type:"Bricolage Grotesque (titres) · Atkinson Hyperlegible (texte)",fd:"'Bricolage Grotesque',sans-serif",fb:"'Atkinson Hyperlegible',sans-serif",fw:800,rad:"18px",sh:"0 1px 2px #0002,0 6px 16px #00000014",
+ card:ld("#ffffff","#1c272d"),ink:ld("#182320","#eaf1ee"),mut:ld("#46564f","#a9bab3"),acc:ld("#1d5c55","#8fd8c6"),accInk:ld("#ffffff","#0d201d"),line:ld("#dce3df","#33434a"),hi:ld("#182320","#eaf1ee"),
+ bg:{calm:[["#cfe8dc","#eef3f0"],["#163a33","#10181a"]],gel:[["#cbdff0","#edf2f6"],["#17324d","#10171d"]],chaleur:[["#fbdcb4","#f8f1e8"],["#4a2a17","#181412"]],vent:[["#dfd3ec","#f2eef5"],["#332747","#15131a"]],pluie:[["#c3dde2","#ecf2f2"],["#143a44","#10181a"]]},
+ note:"Fond : un pan de ciel teinté par le temps, les collines sur le premier écran.",hills:true},
+B:{name:"L’almanach de la maison",intent:"Le carnet de la cuisine : une page par jour, les saisons, les gestes à ne pas oublier.",say:"« Samedi, à la nuit tombée : purger le robinet du jardin. »",
+ type:"Fraunces (titres) · Source Sans 3 (texte)",fd:"'Fraunces',serif",fb:"'Source Sans 3',sans-serif",fw:700,rad:"6px",sh:"inset 0 0 0 1px #8a6a3a40",
+ card:ld("#fffaf0","#262119"),ink:ld("#2c2317","#f3ead9"),mut:ld("#6a5a43","#bfb098"),acc:ld("#9c3d22","#f0a585"),accInk:ld("#ffffff","#2a120a"),line:ld("#e6d8bd","#453c2e"),hi:ld("#2c2317","#f3ead9"),
+ bg:{calm:[["#f3e9d2","#f3e9d2"],["#1a1712","#1a1712"]],gel:[["#dfe6e4","#f1ead8"],["#1b2326","#1a1712"]],chaleur:[["#f6d9a8","#f4e8cf"],["#35230f","#1a1712"]],vent:[["#e6dbd9","#f2e9d5"],["#27202a","#1a1712"]],pluie:[["#d5e0d9","#f1ead6"],["#17251f","#1a1712"]]},
+ note:"Fond : du papier à peine teinté par le temps. Aucun effet, tout dans l’encre.",hills:false},
+C:{name:"Plein ciel",intent:"L’écran entier devient le temps qu’il fait. On le comprend de l’autre bout de la cuisine.",say:"« Gel ce soir. Coupe l’eau. »",
+ type:"Figtree (tout, très gras)",fd:"'Figtree',sans-serif",fb:"'Figtree',sans-serif",fw:800,rad:"26px",sh:"0 10px 24px #0003",
+ card:ld("#ffffff","#14171f"),ink:ld("#11151f","#f2f4f8"),mut:ld("#4a5163","#aab2c5"),acc:ld("#11151f","#f2f4f8"),accInk:ld("#ffffff","#11151f"),line:ld("#e3e6ee","#2c3140"),hi:"#ffffff",
+ bg:{calm:[["#146c4c","#0e5a5a"],["#0a3527","#082c30"]],gel:[["#2c479c","#17628f"],["#131f4d","#0b2c44"]],chaleur:[["#a83410","#8f4a08"],["#4d1806","#3d2104"]],vent:[["#5d358f","#3f418f"],["#2a1745","#1a1c45"]],pluie:[["#12596e","#1f4f86"],["#082a35","#0d2441"]]},
+ note:"Fond : une couleur pleine par temps, texte blanc.",hills:false}};
+function bgOf(k,wx){const b=DNA[k].bg[wx];return `linear-gradient(180deg,${ld(b[0][0],b[1][0])},${ld(b[0][1],b[1][1])})`;}
+function vars(k,wx){const d=DNA[k];return `--bg:${bgOf(k,wx)};--card:${d.card};--ink:${d.ink};--mut:${d.mut};--acc:${d.acc};--acc-ink:${d.accInk};--line:${d.line};--hi:${d.hi};--rad:${d.rad};--sh:${d.sh};--fd:${d.fd};--fb:${d.fb};--fw:${d.fw};--ring:${d.hi}`;}
+
+/* ---------- données d'exemple ---------- */
+const S={
+gel:{day:"Samedi 19 décembre",now:1,sky:"Gris, gel cette nuit",h:"Coupe l’eau ce soir",why:"Jusqu’à -11° cette nuit.",btn:"C’est fait, l’eau est coupée",ic:"❄️",
+ hours:[["14 h","⛅",3],["17 h","☁️",1],["20 h","🌙",-3],["23 h","❄️",-6],["2 h","❄️",-9]],
+ todo:[["🚰","Couper l’eau","ce soir, avant de te coucher"]],
+ morning:["❄️ Aujourd’hui -11° à 3° · gel fort cette nuit","Matin : couvert, sec. Éclaircies l’après-midi.\nVent calme. Demain : -8° à 1°.\nÀ faire : couper l’eau ce soir."],
+ alert:["❄️ Coupe l’eau ce soir","Jusqu’à -11° cette nuit à Wolfersdorf.\nÀ faire avant de te coucher."],time:"18:00",
+ next:[["Demain","Grand froid","-8° au réveil : roule doucement."],["Mercredi","Vent","Rentrer la chatte avant 14 h."]]},
+calm:{day:"Samedi 19 décembre",now:6,sky:"Éclaircies, vent calme",h:"Rien à faire aujourd’hui",why:"Prochaine alerte mercredi : vent.",btn:"Voir les 14 jours",ic:"⛅",
+ hours:[["12 h","⛅",6],["14 h","☀️",8],["17 h","☀️",6],["20 h","☁️",4],["23 h","☁️",3]],todo:[],
+ morning:["⛅ Aujourd’hui 3° à 8° · éclaircies","Matin : couvert. Soleil l’après-midi.\nVent calme. Demain : 1° à 7°, pluie.\nRien à faire."],
+ alert:["💨 Mercredi : vent fort","Prévois de rentrer la chatte.\nRafales jusqu’à 55 km/h dès 15 h."],time:"18:00",
+ next:[["Mercredi","Vent","Rentrer la chatte avant 14 h."],["Samedi 26","Premier gel","-6° : pense au robinet."]]},
+vent:{day:"Mercredi 23 décembre",now:7,sky:"Le vent se lève",h:"Rentre la chatte avant 14 h",why:"Vent fort cet après-midi (rafales 72 km/h).",btn:"Elle est à l’abri",ic:"💨",
+ hours:[["12 h","☁️",8],["14 h","💨",9],["17 h","💨",8],["20 h","💨",6],["23 h","☁️",5]],
+ todo:[["🐈","Rentrer la chatte","avant 14 h"],["🪟","Fermer les volets côté vent","ce soir"]],
+ morning:["💨 Aujourd’hui 5° à 9° · vent fort","Matin : couvert. Rafales dès 14 h.\nCalme après 22 h. Demain : 2° à 6°.\nÀ faire : rentrer la chatte avant 14 h."],
+ alert:["💨 Vent fort : rentre la chatte avant 14 h","Rafales jusqu’à 72 km/h, surtout vers 17 h.\nCalme après 22 h."],time:"12:30",
+ next:[["Ce soir","Volets","Ferme ceux côté vent."],["Vendredi","Calme","Le vent retombe."]]},
+pluie:{day:"Lundi 21 décembre",now:5,sky:"Pluie jusqu’à 15 h",h:"Rien à faire, juste la pluie",why:"Prends un parapluie avant 15 h.",btn:"Voir les 14 jours",ic:"🌧️",
+ hours:[["10 h","🌧️",5],["12 h","🌧️",6],["15 h","☁️",7],["18 h","☁️",5],["21 h","☁️",4]],todo:[],
+ morning:["☂️ Aujourd’hui 4° à 7° · pluie jusqu’à 15 h","Matin : pluie. Sec après 15 h.\nVent calme. Demain : 3° à 8°.\nRien à faire."],
+ alert:["❄️ Jeudi : gel fort","Jusqu’à -10° dans la nuit.\nTu couperas l’eau mercredi soir."],time:"18:00",
+ next:[["Ce soir","Sec","Rien à faire."],["Mercredi","Vent","Rentrer la chatte avant 14 h."]]},
+chaleur:{day:"Jeudi 16 juillet",now:24,sky:"Grand soleil",h:"Ferme les volets à 10 h",why:"33° cet après-midi.",btn:"C’est fait, volets fermés",ic:"☀️",
+ hours:[["10 h","☀️",24],["13 h","☀️",30],["16 h","☀️",33],["19 h","☀️",29],["22 h","🌙",21]],
+ todo:[["🪟","Fermer les volets","à 10 h"],["💧","Arroser les pots","ce soir, après 19 h"],["🌬️","Ouvrir en grand","à 22 h"]],
+ morning:["☀️ Aujourd’hui 19° à 33° · très chaud","Matin : soleil, aère tôt.\nVent calme. Demain : 20° à 34°.\nÀ faire : volets à 10 h, arroser ce soir."],
+ alert:["☀️ Tu peux ouvrir : 21° dehors","Ouvre en grand jusqu’à 8 h."],time:"22:00",
+ next:[["Ce soir","Aérer","Ouvre à 22 h."],["Dimanche","Orage","Rentre les coussins."]]}};
+const WD=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+function days(wx){const hot=wx==="chaleur",start=new Date(2026,hot?6:11,hot?16:19);
+ const rows=hot?[[19,33,"☀️","Volets"],[20,34,"☀️","Volets"],[21,31,"⛅","Volets"],[18,27,"⛈️","Orage",18],[15,23,"🌧️","",9],[13,24,"⛅",""],[14,26,"☀️",""],[16,29,"☀️","Volets"],[18,31,"☀️","Volets"],[19,30,"⛅","Volets"],[17,25,"🌧️","",6],[14,24,"⛅",""],[15,27,"☀️",""],[17,28,"☀️","Volets"]]
+ :[[-11,3,"❄️","Gel : couper l’eau"],[-8,1,"❄️","Gel"],[1,7,"🌧️","",8],[3,8,"⛅",""],[4,9,"💨","Vent : la chatte"],[2,6,"☁️",""],[0,6,"⛅",""],[-6,2,"❄️","Gel"],[-4,3,"☀️",""],[-1,5,"☁️",""],[2,8,"🌧️","",5],[3,10,"💨","Vent : la chatte"],[1,7,"⛅",""],[-2,4,"🌨️","Neige",4]];
+ return rows.map((r,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);return{lo:r[0],hi:r[1],ic:r[2],act:r[3],mm:r[4],n:d.getDate(),wd:WD[d.getDay()],label:i===0?"Auj.":i===1?"Demain":WD[d.getDay()]+" "+d.getDate()};});}
+const col=t=>t<-4?"#3f66b0":t<3?"#4d93c4":t<12?"#4fa89a":t<24?"#d99a2b":"#d0562a";
+
+/* ---------- blocs communs ---------- */
+const hills=()=>DNA[st.d].hills?`<svg viewBox="0 0 375 40" preserveAspectRatio="none" style="width:calc(100% + 24px);margin:auto -12px 0;height:40px" aria-hidden="true"><path style="fill:var(--acc);opacity:.25" d="M0 40V20C60 4 130 6 190 18S310 4 375 14V40Z"/><path style="fill:var(--acc);opacity:.5" d="M0 40V30C70 16 140 22 200 30S310 18 375 28V40Z"/></svg>`:"";
+const bar_=t=>`<div class="top"><b>${t}</b><span class="gear" aria-label="Réglages">⚙︎</span></div>`;
+const cities=`<div class="cities"><span class="on">Wolfersdorf</span><span>Paris</span><span>Brest</span></div>`;
+const tabs=n=>`<div class="tabs">${["Aujourd’hui","14 jours"].map((t,i)=>`<span class="${i===n?"on":""}">${t}</span>`).join("")}</div>`;
+const hours=s=>`<div class="hours">${s.hours.map(h=>`<div><span>${h[0]}</span><i>${h[1]}</i><b>${h[2]}°</b></div>`).join("")}</div>`;
+const todos=s=>s.todo.length?s.todo.map(t=>`<div class="todo"><span>${t[0]}</span><div><b>${t[1]}</b><small>${t[2]}</small></div><button data-done aria-label="C’est fait : ${t[1]}">Fait</button></div>`).join(""):`<div class="todo"><span>👌</span><div><b>Rien à faire</b><small>Profite de ta journée.</small></div></div>`;
+function barList(list,all){const lo=Math.min(...all.map(d=>d.lo)),hi=Math.max(...all.map(d=>d.hi)),r=hi-lo;
+ return list.map(d=>`<details><summary><span>${d.label}</span><i>${d.ic}${d.mm?`<small>${d.mm} mm</small>`:""}</i><span class="lo">${d.lo}°</span><span class="tr"><u style="left:${(d.lo-lo)/r*100}%;right:${(hi-d.hi)/r*100}%;background:linear-gradient(90deg,${col(d.lo)},${col(d.hi)})"></u></span><span class="hiv">${d.hi}°</span>${d.act?`<em>${d.act}</em>`:""}</summary>
+ <div class="mom">${[["Nuit",d.lo],["Matin",d.lo+2],["Après-midi",d.hi],["Soir",Math.round((d.lo+d.hi)/2)]].map(m=>`<div><span>${m[0]}</span>${d.ic} <b>${m[1]}°</b></div>`).join("")}</div></details>`).join("");}
+
+/* ---------- maquettes ---------- */
+const M={
+X:{name:"Trois blocs, deux onglets",desc:"Fidèle à l’étude PM : le temps, « À faire », les prochaines heures. 14 jours en liste, on touche un jour pour le détail.",
+ one:s=>`<div class="scr"><div class="body">${bar_("Vigie")}${cities}
+  <div class="card"><div class="line">${pet(st.p,"xl",st.wx)}<div><div class="big">${s.now}°</div><b>${s.sky}</b><p class="sub">${s.day}</p></div></div></div>
+  <div class="card"><h4 style="margin-bottom:8px">À faire</h4>${todos(s)}</div>
+  <div class="card">${hours(s)}</div>${hills()}</div>${tabs(0)}</div>`,
+ two:(s,l)=>`<div class="scr"><div class="body">${bar_("14 jours")}${cities}<div class="card">${barList(l.slice(0,7),l)}</div><h5>Tendance, moins sûre</h5><div class="card">${barList(l.slice(7),l)}</div></div>${tabs(1)}</div>`},
+Y:{name:"Le fil de la maison",desc:"S’écarte du PM : pas d’onglets, tout est rangé par moment sur une page, et les 14 jours forment un calendrier de deux semaines (moins précis qu’une liste, mais tout tient d’un coup).",
+ one:s=>`<div class="scr"><div class="body">${bar_("Vigie")}${cities}
+  <div class="line">${pet(st.p,"lg",st.wx)}<div class="hi"><div class="big">${s.now}°</div>${s.sky}</div></div>
+  <div class="tl"><div class="card"><p class="when">Aujourd’hui · à faire</p>${todos(s)}</div>
+  <div class="card"><p class="when">Les prochaines heures</p>${hours(s)}</div>
+  ${s.next.map(n=>`<div class="card"><p class="when">${n[0]}</p><h3>${n[1]}</h3><p class="sub">${n[2]}</p></div>`).join("")}</div></div></div>`,
+ two:(s,l)=>{const d=l[st.sel];const wk=a=>`<div class="cal">${a.map(x=>{const i=l.indexOf(x);return `<button data-day="${i}" aria-pressed="${i===st.sel}" aria-label="${x.label}, ${x.lo} à ${x.hi} degrés ${x.act}"><span>${x.wd}</span><span>${x.n}</span><i>${x.ic}</i><b>${x.hi}°</b><span>${x.lo}°</span><em>${x.act?"❗":""}</em></button>`}).join("")}</div>`;
+  return `<div class="scr"><div class="body">${bar_("14 jours")}<h5>Cette semaine</h5>${wk(l.slice(0,7))}<h5>La suivante (tendance)</h5>${wk(l.slice(7))}
+  <div class="card"><h4>${d.ic} ${d.label}</h4><p>De <b>${d.lo}°</b> à <b>${d.hi}°</b>${d.mm?` · pluie ${d.mm} mm`:""}</p><p class="sub">${d.act?"❗ "+d.act:"Rien à faire."}</p></div><p class="hi" style="font-size:14px">Touche un jour. ❗ = quelque chose à faire.</p></div></div>`}},
+Z:{name:"Le ciel d’abord",desc:"S’écarte un peu du PM : la météo en très grand, une seule action à la fois dans un volet sous le pouce. Mêmes 2 onglets et même liste.",
+ one:s=>`<div class="scr"><div class="sky">${bar_("Wolfersdorf ▾")}<div><div class="big">${s.now}°</div><div style="font:var(--fw) 24px var(--fd)">${s.sky}</div><div>${s.day}</div></div>${pet(st.p,"xl",st.wx)}
+  <div class="sheet"><h4>${s.h}</h4><p class="sub" style="margin-bottom:10px">${s.why}</p><button class="btn" data-cheer>${s.btn}</button><div style="margin-top:10px">${hours(s)}</div></div></div>${tabs(0)}</div>`,
+ two:(s,l)=>`<div class="scr"><div class="body">${bar_("14 jours")}<div class="card">${barList(l.slice(0,7),l)}<p class="when" style="margin-top:10px">Tendance, moins sûre</p>${barList(l.slice(7),l)}</div></div>${tabs(1)}</div>`}};
+function notif(k,s){
+ const icon=`<div class="nic" style="background:${bgOf(st.d,st.wx)}">${pet(st.p,"sm",st.wx)}</div>`;
+ const one=(time,[title,body],btns)=>`<div class="n"><header>ntfy · Vigie · ${time}</header><div class="nb"><div><b>${title}</b><pre>${body}</pre></div>${icon}</div><footer>${btns.map(b=>`<span>${b}</span>`).join("")}</footer></div>`;
+ let m=s.morning,a=s.alert;
+ if(k==="Y")m=[`${s.ic} Ta journée : ${s.h.toLowerCase()}`,`${s.hours.slice(0,3).map(h=>`${h[0]} : ${h[1]} ${h[2]}°`).join("\n")}`];
+ if(k==="Z")m=[`${s.ic} ${s.h} · ${s.now}°`,s.why];
+ const note={X:"Textes de l’étude PM : mini, maxi, fait marquant ; la dernière ligne dit quoi faire.",Y:"S’écarte du PM : la journée heure par heure.",Z:"S’écarte du PM : très court, le geste d’abord."}[k];
+ return `<div class="scr"><div class="nt"><div class="clock">${s.time}<small>${s.day}</small></div>${one(s.time,a,["Ouvrir Vigie"])}${one("07:00",m,["Ouvrir Vigie","14 jours"])}
+ <p style="font-size:13px;opacity:.85;margin:4px 6px">${note} Icône : Android seulement.</p></div></div>`;}
+
+/* ---------- rendu ---------- */
+function sel(label,key,opts){return `<div class="sel" role="group" aria-label="${label}"><b>${label}</b>${opts.map(([v,t])=>`<button data-k="${key}" data-v="${v}" aria-pressed="${String(st[key])===String(v)}">${t}</button>`).join("")}</div>`;}
+function render(){
+ if(st.t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=st.t;
+ $("#bar").innerHTML=sel("Perso","p",[[1,1],[2,2],[3,3]])+sel("ADN","d",[["A","A"],["B","B"],["C","C"]])+sel("Temps","wx",Object.entries(WX))+sel("Écran","t",[["auto","Auto"],["light","Clair"],["dark","Sombre"]]);
+ $("#chars").innerHTML=Object.entries(CH).map(([p,c])=>`<div class="box ${p==1?"reco":""}"><h3>${p} · ${c.name} ${p==1?'<span class="badge">reco</span>':""}</h3><p>${c.pitch}</p>
+  <div class="row">${Object.entries(WX).map(([w,n])=>`<figure>${pet(p,"md",w)}<figcaption>${n}</figcaption></figure>`).join("")}</div>
+  <div class="row">${[["sm",34],["md",58],["lg",92]].map(([z,n])=>`<figure>${pet(p,z,"calm")}<figcaption>${n} px</figcaption></figure>`).join("")}<figure>${pet(p,"md","calm","is-cheer")}<figcaption>bravo</figcaption></figure>
+  <figure><div class="appic" style="background:${bgOf(st.d,"gel")}">${pet(p,"md","calm")}</div><figcaption>icône d’app</figcaption></figure></div></div>`).join("");
+ $("#dnas").innerHTML=Object.entries(DNA).map(([k,d])=>`<div class="box ${k==="A"?"reco":""}"><h3>${k} · ${d.name} ${k==="A"?'<span class="badge">reco</span>':""}</h3><p>${d.intent}</p>
+  <p style="font:${d.fw} 21px/1.25 ${d.fd}">${d.say}</p><p class="mut">${d.type}</p>
+  <div class="sw" aria-label="Palette">${[d.card,d.ink,d.mut,d.acc,d.line].map(c=>`<i style="background:${c}"></i>`).join("")}</div>
+  <div class="sw" aria-label="Fonds selon le temps">${Object.keys(WX).map(w=>`<i style="background:${bgOf(k,w)};color:${d.hi};display:grid;place-items:center;font:700 12px sans-serif">${WX[w]}</i>`).join("")}</div><p class="mut">${d.note}</p></div>`).join("");
+ const s=S[st.wx],l=days(st.wx);
+ $("#mocks").innerHTML=Object.entries(M).map(([k,m])=>`<section id="m${k}" style="${vars(st.d,st.wx)}"><h3 style="margin-top:24px">${k} · ${m.name} ${k==="X"?'<span class="badge">reco</span>':""}</h3><p>${m.desc}</p>
+  <div class="trio"><div class="ph"><small>${k} · premier écran</small>${m.one(s)}</div><div class="ph"><small>${k} · 14 jours</small>${m.two(s,l)}</div><div class="ph"><small>${k} · notifications (alerte, puis météo du jour)</small>${notif(k,s)}</div></div></section>`).join("");
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.k){st[b.dataset.k]=b.dataset.k==="p"?+b.dataset.v:b.dataset.v;if(b.dataset.k==="wx")st.sel=0;render();$(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`).focus();}
+ else if(b.dataset.day){st.sel=+b.dataset.day;const y=scrollY;render();scrollTo(0,y);$(`#mY [data-day="${st.sel}"]`).focus({preventScroll:true});}
+ else if("done" in b.dataset||"cheer" in b.dataset){const p=b.closest(".scr").querySelector(".pet");
+  if("done" in b.dataset){b.classList.toggle("done");b.textContent=b.classList.contains("done")?"✓":"Fait";}else b.textContent="Merci, c’est noté ✓";
+  if(p){p.classList.add("is-cheer");setTimeout(()=>p.classList.remove("is-cheer"),1600);}}
+});
+const q=new URLSearchParams(location.search);
+for(const k of["p","d","wx","t"])if(q.get(k))st[k]=k==="p"?+q.get(k):q.get(k);
+render();
+</script>
+</body>
+</html>

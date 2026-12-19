@@ -1,14 +1,14 @@
 # Vigie
 
-Petite app web pour téléphone : prévient plusieurs jours à l'avance du gel (couper l'eau sous -10 °C), de la chaleur (quand fermer les volets, quand ouvrir) et des rafales de vent à Wolfersdorf (Haut-Rhin).
+Petite app web pour téléphone : la météo de Wolfersdorf, Paris et Brest sur 14 jours, et ce qu'il y a à faire à la maison (couper l'eau, fermer les volets, rentrer la chatte, arroser).
 
 Prévisions : [Open-Meteo](https://open-meteo.com) (gratuit, sans clé).
 
-- `src/template.html` + `src/ds.css` → `python3 src/build.py` → `index.html`
-- Le dossier produit complet (règles de calcul, décisions) est dans la page, onglet Réglages.
+- `src/template.html` + `src/spec.md` → `python3 src/build.py` → `index.html`
+- Le dossier produit (règles, décisions) : `src/spec.md`, lisible aussi dans les réglages de l'app.
+- Tests : `python3 -m unittest discover notify` ; pages d'essai : `python3 src/make_tests.py`.
 
 ## Notifications
 
-`notify/notify.py`, lancé matin et soir par `.github/workflows/notify.yml`, envoie les alertes sur ntfy (canal dans le secret `NTFY_TOPIC`).
-Test à la main : onglet Actions › Notifications Vigie › Run workflow (case « test »).
+`notify/notify.py`, lancé matin et soir par `.github/workflows/notify.yml`, envoie la météo du jour et les alertes sur ntfy (canal dans le secret `NTFY_TOPIC`).
 Essai local sans envoi : `python3 notify/notify.py --dry-run`.

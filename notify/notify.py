@@ -5,11 +5,12 @@ Lancé par GitHub Actions le matin et le soir. Applique les mêmes règles et le
 mêmes seuils par défaut que l'app (voir #appSpec, sections 2 et 2 bis) et
 envoie une notification ntfy quand il y a quelque chose à faire.
 
-Deux sortes de messages :
+Trois sortes de messages :
+- Météo du matin, tous les jours : ciel, températures, vent, pluie, puis ce
+  qu'il y a à faire (eau, chatte, volets, arrosage) ou un conseil.
+- Soir : seulement s'il faut agir (couper l'eau ce soir, rafales demain).
 - Anticipation : un épisode (gel, chaleur, vent) qui commence dans les 7 jours,
   envoyé une fois, puis de nouveau seulement s'il s'aggrave.
-- Rappel du jour : le matin pour aujourd'hui (rafales, chaleur, eau, arrosage),
-  le soir pour la nuit et demain (couper l'eau ce soir, fortes rafales demain).
 
 Usage :
   python3 notify.py                 # envoie (NTFY_TOPIC requis)
@@ -22,10 +23,11 @@ import argparse, datetime as dt, json, os, sys, urllib.request
 from zoneinfo import ZoneInfo
 
 LAT, LON = 47.639, 7.1127
-TZ = ZoneInfo("Europe/Paris")
+try: TZ = ZoneInfo("Europe/Paris")
+except KeyError: TZ = None   # Windows sans tzdata : heure du PC (essais locaux seulement)
 APP_URL = "https://damienburglin-cyber.github.io/Vigie/"
 API = ("https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s"
-       "&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m"
+       "&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code,precipitation"
        "&daily=precipitation_sum,et0_fao_evapotranspiration,sunrise&past_days=14"
        "&timezone=Europe%%2FParis&forecast_days=14") % (LAT, LON)
 
@@ -66,7 +68,9 @@ def build_days(hourly, now):
         date, hr = t[:10], int(t[11:13])
         if date < today or hourly["temperature_2m"][i] is None: continue
         days.setdefault(date, []).append(dict(h=hr, t=hourly["temperature_2m"][i], w=hourly["wind_speed_10m"][i],
-                                              g=hourly["wind_gusts_10m"][i], past=(date == today and hr < now.hour)))
+                                              g=hourly["wind_gusts_10m"][i], past=(date == today and hr < now.hour),
+                                              code=(hourly.get("weather_code") or [None] * (i + 1))[i],
+                                              p=(hourly.get("precipitation") or [0] * (i + 1))[i] or 0))
     out = []
     for date in sorted(days):
         hs = days[date]
@@ -123,30 +127,69 @@ TITLES = dict(cold=["", "Grand froid", "Gel fort, couper l'eau"], heat=["", "Cou
 TAGS = dict(cold="snowflake", heat="sunny", wind="dash", water="droplet")
 
 
+def deg(v): return "%d°" % r0(v)
+
+
+def kind_of(c):
+    if c is None: return "cloud"
+    if c <= 0: return "sun"
+    if c <= 2: return "part"
+    if c == 3: return "cloud"
+    if c <= 48: return "fog"
+    if c <= 67: return "rain"
+    if c <= 77: return "snow"
+    if c <= 82: return "rain"
+    if c <= 86: return "snow"
+    return "storm"
+
+
+SKY = dict(sun=("Soleil", "sunny"), part=("Éclaircies", "partly_sunny"), cloud=("Couvert", "cloud"), fog=("Brouillard", "fog"),
+           rain=("Pluie", "cloud_with_rain"), snow=("Neige", "cloud_with_snow"), storm=("Orage", "cloud_with_lightning"))
+
+
+def sky_of(hours):
+    """Ciel dominant d'une journée (6 h - 21 h), même règle que l'app."""
+    hs = [x for x in hours if 6 <= x["h"] < 21] or hours
+    kinds = [kind_of(x["code"]) for x in hs]
+    need = min(2, len(kinds))
+    if "storm" in kinds: return "storm"
+    for k in ("snow", "rain"):
+        if kinds.count(k) >= need: return k
+    if kinds.count("fog") * 2 > len(kinds): return "fog"
+    sky = [x["code"] for x in hs if x["code"] is not None and x["code"] <= 3]
+    return kind_of(round(sum(sky) / len(sky))) if sky else "cloud"
+
+
+def tip_for(d):
+    out = []
+    if d["tmin"] <= 0: out.append("Couvre-toi, attention au verglas.")
+    elif d["tmax"] >= S["hot"]: out.append("Bois souvent, évite le soleil de midi.")
+    elif d["tmax"] < 8: out.append("Couvre-toi bien.")
+    if sum(x["p"] for x in d["live"]) >= 1: out.append("Prends un parapluie.")
+    if d["gmax"] >= S["gust"]: out.append("Range ce qui peut s'envoler.")
+    return " ".join(out[:2])
+
+
 def when_fr(date, today):
     n = (d_of(date) - today).days
     return "aujourd'hui" if n == 0 else "demain" if n == 1 else "après-demain" if n == 2 else "dans %d jours" % n
 
 
 def anticipation(e, today, worse):
-    d0 = e["start"]; n = (d_of(d0) - today).days
-    unit = "km/h" if e["fam"] == "wind" else "°C"
-    title = ("Ça s'aggrave : " if worse else "") + TITLES[e["fam"]][e["lvl"]] + " " + when_fr(d0, today)
+    n = (d_of(e["start"]) - today).days
+    title = ("Ça s'aggrave : " if worse else "") + TITLES[e["fam"]][e["lvl"]] + " " + when_fr(e["start"], today)
     lines = []
     for d, a in e["days"][:3]:
-        if a["fam"] == "cold": lines.append("%s : %s (sous %d °C %s)" % (day_fr(d["date"]), t_fr(a["value"]), S["cut"] if a["lvl"] == 2 else S["cold"], a["span"]))
-        elif a["fam"] == "heat": lines.append("%s : %s" % (day_fr(d["date"]), t_fr(a["value"])))
-        else: lines.append("%s : rafales %d km/h vers %s" % (day_fr(d["date"]), r0(a["value"]), h(a["peak"])))
-    if len(e["days"]) > 3: lines.append("… %d jours en tout" % len(e["days"]))
+        value = "rafales %d km/h" % r0(a["value"]) if a["fam"] == "wind" else deg(a["value"])
+        lines.append("%s : %s" % (day_fr(d["date"]), value))
+    if len(e["days"]) > 3: lines.append("%d jours en tout." % len(e["days"]))
     if e["fam"] == "cold" and e["lvl"] == 2:
         first = next(d for d, a in e["days"] if a["lvl"] == 2)
-        eve = (d_of(first["date"]) - dt.timedelta(days=1))
-        lines.append("Couper l'eau %s soir." % ("ce" if eve <= today else DAYS_FR[eve.weekday()]))
-    if e["fam"] == "wind" and e["value"] >= S["gust"]: lines.append("Prévoir de rentrer la chatte.")
-    conf = "fiable" if n <= 2 else "probable"
-    lines.append("Fiabilité : %s. Pire valeur : %d %s." % (conf, r0(e["value"]), unit))
-    prio = 4 if e["lvl"] >= 2 else 3
-    return dict(title=title, body="\n".join(lines), tags=TAGS[e["fam"]], prio=prio)
+        eve = d_of(first["date"]) - dt.timedelta(days=1)
+        lines.append("À faire : couper l'eau %s soir." % ("ce" if eve <= today else DAYS_FR[eve.weekday()]))
+    elif e["fam"] == "wind" and e["value"] >= S["gust"]: lines.append("Pense à rentrer la chatte.")
+    if n > 2: lines.append("Prévision encore incertaine.")
+    return dict(title=title, body="\n".join(lines), tags=TAGS[e["fam"]], prio=4 if e["lvl"] >= 2 else 3)
 
 
 def water_plan(pl, daily, today, watered):
@@ -194,42 +237,45 @@ def build_messages(data, now, state):
     def alert(d, fam): return next((a for a in d["alerts"] if a["fam"] == fam), None) if d else None
 
     if morning:
-        a = alert(tdy, "cold")
-        if a and a["lvl"] == 2:
-            once(ts + ":cut", dict(title="Couper l'eau aujourd'hui", body="Sous %d °C %s (min %s)." % (S["cut"], a["span"], t_fr(a["value"])), tags="snowflake", prio=5))
-        a = alert(tdy, "wind")
-        if a and a["value"] >= S["gust"]:
-            before = max(0, a["first"] - 1)
-            once(ts + ":wind", dict(title="Rafales aujourd'hui : rentrer la chatte avant %s" % h(before),
-                                    body="Rafales %d km/h vers %s, agité %s." % (r0(a["value"]), h(a["peak"]), a["span"]),
-                                    tags="dash", prio=4 if a["lvl"] >= 2 else 3))
-        a = alert(tdy, "heat")
-        if a:
-            parts = ["Fermer fenêtres et volets vers %s." % h(a["close"]) if a["close"] is not None else "Fermer fenêtres et volets dès maintenant."]
-            if a["open"]: parts.append("Rouvrir dès %s%s." % (h(a["open"][0]), " (dans la nuit)" if a["open"][1] else ""))
-            else: parts.append("Nuit chaude : garder fermé.")
-            once(ts + ":heat", dict(title="%s aujourd'hui : %s" % (TITLES["heat"][a["lvl"]], t_fr(a["value"])), body=" ".join(parts), tags="sunny", prio=4 if a["lvl"] == 2 else 3))
-        if in_season(today) and data.get("daily"):
-            watered = state.setdefault("watered", {}); due = []
-            for pl in PLANTS:
-                p = water_plan(pl, data["daily"], today, watered)
-                if p and p["need"]: due.append((pl, p)); watered[pl["id"]] = ts   # on suppose que le conseil est suivi
-            if due:
-                hour = due[0][1]["morning"]
-                once(ts + ":water", dict(title="Arroser aujourd'hui : " + ", ".join(pl["name"] for pl, _ in due),
-                                         body="Idéal entre %s et %s, au pied, sans mouiller les feuilles. Dans l'app, touche « Arrosé aujourd'hui »." % (h(hour), h(hour + 2)),
-                                         tags="droplet", prio=3))
+        if tdy:
+            todo = []; prio = 3
+            a = alert(tdy, "cold")
+            if a and a["lvl"] == 2: todo.append("couper l'eau aujourd'hui (%s)" % a["span"]); prio = 5
+            a = alert(tdy, "wind")
+            if a and a["value"] >= S["gust"]:
+                todo.append("rentrer la chatte avant %s" % h(max(0, a["first"] - 1))); prio = max(prio, 4 if a["lvl"] >= 2 else 3)
+            a = alert(tdy, "heat")
+            if a:
+                txt = "fermer les volets " + ("vers %s" % h(a["close"]) if a["close"] is not None else "dès maintenant")
+                txt += ", rouvrir dès %s" % h(a["open"][0]) if a["open"] else ", garder fermé cette nuit"
+                todo.append(txt); prio = max(prio, 4 if a["lvl"] == 2 else 3)
+            if in_season(today) and data.get("daily"):
+                watered = state.setdefault("watered", {}); due = []
+                for pl in PLANTS:
+                    p = water_plan(pl, data["daily"], today, watered)
+                    if p and p["need"]: due.append((pl, p)); watered[pl["id"]] = ts   # on suppose que le conseil est suivi
+                if due:
+                    hour = due[0][1]["morning"]
+                    todo.append("arroser %s entre %s et %s" % (", ".join(pl["name"] for pl, _ in due), h(hour), h(hour + 2)))
+            sky = sky_of(tdy["hours"]); rain = sum(x["p"] for x in tdy["live"])
+            body = ["Vent %d km/h, rafales %d. %s" % (r0(tdy["wmax"]), r0(tdy["gmax"]),
+                    "Pluie %s mm." % ("%.1f" % rain).replace(".", ",") if rain >= 0.1 else "Pas de pluie.")]
+            if todo: body.append("À faire : " + " ; ".join(todo) + ".")
+            tip = tip_for(tdy)
+            if tip: body.append(tip)
+            elif not todo: body.append("Rien à faire. Bonne journée.")
+            once(ts + ":day", dict(title="%s · %s à %s" % (SKY[sky][0], deg(tdy["tmin"]), deg(tdy["tmax"])), body="\n".join(body), tags=SKY[sky][1], prio=prio))
     else:
         # Soir : la nuit qui vient et demain
         night_cut = [x for x in (tdy["live"] if tdy else []) if x["h"] >= 18 and x["t"] <= S["cut"]]
         a = alert(tmw, "cold")
         if night_cut or (a and a["lvl"] == 2):
             low = min([x["t"] for x in night_cut] + ([a["value"]] if a and a["lvl"] == 2 else []))
-            once(ts + ":cut-eve", dict(title="Ce soir : couper l'eau", body="Jusqu'à %s cette nuit ou demain (%s)." % (t_fr(low), a["span"] if a and a["lvl"] == 2 else "dès ce soir"), tags="snowflake", prio=5))
+            once(ts + ":cut-eve", dict(title="Ce soir : couper l'eau", body="Jusqu'à %s cette nuit ou demain." % deg(low), tags="snowflake", prio=5))
         a = alert(tmw, "wind")
         if a and a["value"] >= S["gust"]:
-            once(ts + ":wind-eve", dict(title="Demain : rafales %d km/h, rentrer la chatte avant %s" % (r0(a["value"]), h(max(0, a["first"] - 1))),
-                                        body="Pic vers %s, agité %s." % (h(a["peak"]), a["span"]), tags="dash", prio=4 if a["lvl"] >= 2 else 3))
+            once(ts + ":wind-eve", dict(title="Demain : rentrer la chatte avant %s" % h(max(0, a["first"] - 1)),
+                                        body="Rafales %d km/h vers %s." % (r0(a["value"]), h(a["peak"])), tags="dash", prio=4 if a["lvl"] >= 2 else 3))
     return msgs
 
 
@@ -239,10 +285,15 @@ def prune(state, today):
     state["episodes"] = {k: v for k, v in state.get("episodes", {}).items() if k.split(":")[1] >= lim}
 
 
+def payload(topic, m):
+    return {"topic": topic, "title": m["title"], "message": m["body"], "tags": [m["tags"]], "priority": m["prio"],
+            "click": APP_URL, "icon": APP_URL + "icon-192.png",
+            "actions": [{"action": "view", "label": "Ouvrir", "url": APP_URL}, {"action": "view", "label": "14 jours", "url": APP_URL + "#14j"}]}
+
+
 def send(topic, m):
-    req = urllib.request.Request("https://ntfy.sh/" + topic, data=m["body"].encode("utf-8"), method="POST",
-                                 headers={"Title": m["title"].encode("utf-8"), "Tags": m["tags"], "Priority": str(m["prio"]),
-                                          "Click": APP_URL})
+    req = urllib.request.Request("https://ntfy.sh/", data=json.dumps(payload(topic, m)).encode("utf-8"), method="POST",
+                                 headers={"Content-Type": "application/json"})
     urllib.request.urlopen(req, timeout=20).read()
 
 
@@ -254,7 +305,7 @@ def main():
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     if not o.dry_run and not topic: sys.exit("NTFY_TOPIC manquant")
     if o.test:
-        send(topic, dict(title="Vigie est branchée", body="Les alertes gel, chaleur, vent et arrosage arriveront ici, matin et soir. Touchez pour ouvrir l'app.", tags="white_check_mark", prio=3))
+        send(topic, dict(title="Vigie est branchée", body="La météo arrive ici chaque matin, et les alertes quand il faut agir.", tags="white_check_mark", prio=3))
         print("test envoyé"); return
     now = dt.datetime.fromisoformat(o.now) if o.now else dt.datetime.now(TZ).replace(tzinfo=None)
     data = json.load(open(o.data)) if o.data else json.load(urllib.request.urlopen(API, timeout=30))

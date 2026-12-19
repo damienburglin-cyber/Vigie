@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigie : 5 nouveaux personnages</title>
+<meta name="claude:search" content="Cinq propositions de mascottes kawaii pour Vigie, une petite app météo pour la maison : marmotte, grenouille, nuage, petite maison et pomme de pin. Chaque personnage change selon le temps : calme, gel, chaleur, vent, pluie.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef4f8,#0f1418);--card:light-dark(#fff,#1a2126);--ink:light-dark(#22303a,#e8eef2);--muted:light-dark(#5a6a75,#9fb0bb)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 14px 40px;display:grid;gap:16px}
+h1{font-size:24px;margin:0}h2{font-size:20px;margin:0}p{margin:0}.muted{color:var(--muted);font-size:14px}
+article{background:var(--card);border-radius:24px;padding:16px;display:grid;gap:12px;box-shadow:0 6px 18px rgba(20,40,60,.08)}
+.head{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:center}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.moods figure{margin:0;text-align:center;font-size:12px;color:var(--muted)}
+.row{display:flex;gap:14px;align-items:end;flex-wrap:wrap;font-size:12px;color:var(--muted);text-align:center}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.icon{width:64px;height:64px;border-radius:16px;overflow:hidden;margin:0 auto}
+@media (max-width:520px){.head{grid-template-columns:1fr}.head .big{max-width:220px;margin:0 auto;width:100%}}
+.body{animation:breathe 3.6s ease-in-out infinite;transform-origin:100px 176px}
+.eyes{animation:blink 4.8s infinite;transform-origin:100px 108px}
+.fx{animation:drift 2.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025,.975)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes drift{50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.body,.eyes,.fx{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Vigie : 5 nouveaux personnages</h1>
+<p class="muted">Dessinés dans l’esprit de Coco (Animadex), de la boucle (Bouclette) et de la Plume (Luciole) : une seule forme ronde, grands yeux brillants, joues roses, contour doux. Chacun change avec le temps. Choisis un numéro, ou dis-moi ce qu’il faut mélanger.</p>
+<div id="list" style="display:grid;gap:16px"></div>
+</main>
+<script>
+const INK='#3a2c2a';
+const P=(d,f,s=INK,w=4,x='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const C=(x,y,r,f,s='none',w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+const E=(x,y,rx,ry,f,s='none',w=0,x2='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${s}" stroke-width="${w}" ${x2}/>`;
+const grad=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+
+/* Visage commun : y = hauteur des yeux, dx = écart */
+function face(m,y,dx=24){
+  const L=100-dx,R=100+dx;
+  const eye=x=>E(x,y,9,11,'#1b1a22')+C(x+3,y-4,3.6,'#fff')+C(x-3,y+4,1.6,'#fff');
+  const arc=x=>P(`M${x-9} ${y+2}Q${x} ${y-9} ${x+9} ${y+2}`,'none','#1b1a22',4.5);
+  let eyes= m==='chaud' ? arc(L)+arc(R)
+    : m==='vent' ? P(`M${L-8} ${y-6}L${L+7} ${y}L${L-8} ${y+6}`,'none','#1b1a22',4.5)+P(`M${R+8} ${y-6}L${R-7} ${y}L${R+8} ${y+6}`,'none','#1b1a22',4.5)
+    : `<g class="eyes" style="transform-origin:100px ${y}px">${eye(L)}${eye(R)}</g>`;
+  const my=y+14;
+  const mouth= m==='gel' ? P(`M90 ${my+2}q3.5 -5 7 0t7 0t7 0`,'none','#1b1a22',3)
+    : m==='chaud' ? P(`M91 ${my}h18q-1 12-9 12t-9-12Z`,'#7a2f3b','#1b1a22',3)+E(100,my+9,5,3,'#ff8fa3')
+    : m==='pluie' ? E(100,my+2,4,4.5,'#7a2f3b','#1b1a22',2.5)
+    : P(`M90 ${my}q5 7 10 0q5 7 10 0`,'none','#1b1a22',3.2);
+  const cheek=m==='gel'?'#9cc4f5':'#ff9aa8';
+  return eyes+mouth+E(L-13,y+14,9,6,cheek,'none',0,'opacity=".75"')+E(R+13,y+14,9,6,cheek,'none',0,'opacity=".75"');
+}
+const scarf=y=>P(`M58 ${y}Q100 ${y+18} 142 ${y}l-3 13Q100 ${y+31} 61 ${y+13}Z`,'#e2574c')+P(`M122 ${y+16}l5 28l16-4l-7-28Z`,'#e2574c');
+const flake=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="fx">${[0,60,120].map(a=>P('M0-10V10','none','#5aa7e8',3.5,`transform="rotate(${a})"`)).join('')}</g></g>`;
+const drop=(x,y,f='#6cc0f0')=>`<g class="fx">${P(`M${x} ${y}q9 12 9 17a9 9 0 0 1-18 0q0-5 9-17Z`,f,INK,2.5)}</g>`;
+function weather(m){
+  if(m==='gel') return flake(24,56)+flake(178,80,.8)+flake(166,30,.6);
+  if(m==='chaud') return `<g class="fx">${C(172,34,17,'#ffcf4d',INK,3)}</g>`+drop(42,58);
+  if(m==='vent') return `<g class="fx">${P('M4 70h26q12 0 8-10','none','#8aa6c4',4.5)}${P('M0 98h22','none','#8aa6c4',4.5)}${P('M170 120h22q12 0 6 11','none','#8aa6c4',4.5)}${P('M166 56q10-12 22-6q-10 12-22 6Z','#9ccc65',INK,2.5)}</g>`;
+  if(m==='pluie') return drop(20,60)+drop(182,92)+drop(32,124);
+  return '';
+}
+/* Parapluie-feuille, posé au-dessus de la tête */
+const leaf=y=>`<g transform="translate(0 ${y})">${P('M100 8v26','none','#5b8c3e',5)}${P('M42 16Q62 -28 100 -26Q140 -28 160 14Q128 0 100 12Q72 0 42 16Z','#7cbf5a')}${P('M100 -22V8','none','#5b8c3e',3)}</g>`;
+
+const CH=[
+{n:'Sifflet, la marmotte',why:'La marmotte est la vraie vigie de la montagne : dressée sur son caillou, elle siffle quand quelque chose arrive. C’est exactement le rôle de l’app, et de ses notifications.',bg:['#cfe9ff','#f4fbff'],
+ draw:m=>{const b=C(56,60,15,'#b9835a',INK,4)+C(144,60,15,'#b9835a',INK,4)+C(56,60,7,'#f2b8a0')+C(144,60,7,'#f2b8a0')
+  +P('M100 40C148 40 166 84 164 126C162 168 140 180 100 180S38 168 36 126C34 84 52 40 100 40Z','url(#marm)')
+  +E(100,148,34,28,'#fbeedb')+E(100,118,30,20,'#fbeedb')
+  +face(m,95)+E(100,103,6,4,INK)
+  +E(78,148,12,9,'#b9835a',INK,3.5,'transform="rotate(30 78 148)"')+E(122,148,12,9,'#b9835a',INK,3.5,'transform="rotate(-30 122 148)"')
+  +E(74,179,19,9,'#8d5f41',INK,4)+E(126,179,19,9,'#8d5f41',INK,4);
+  return [grad('marm','#d9a877','#b47c52'),b+(m==='gel'?scarf(134):'')+(m==='pluie'?leaf(30):'')]}},
+{n:'Rainette, la grenouille météo',why:'Le clin d’œil à la grenouille sur son échelle qui annonce le temps. Très ronde, couleur franche, elle se reconnaît même en tout petit dans une notification.',bg:['#fff1cf','#fffaf0'],
+ draw:m=>{const eyeBumps=C(66,70,26,'url(#frog)',INK,4)+C(134,70,26,'url(#frog)',INK,4);
+  const b=eyeBumps+P('M100 68C152 68 172 100 172 132C172 166 146 180 100 180S28 166 28 132C28 100 48 68 100 68Z','url(#frog)')
+  +E(66,74,20,15,'url(#frog)')+E(134,74,20,15,'url(#frog)')+E(100,152,42,24,'#f3f8c9')
+  +face(m,m==='vent'||m==='chaud'?86:78,34)
+  +E(64,178,18,8,'#5fae48',INK,4)+E(136,178,18,8,'#5fae48',INK,4);
+  return [grad('frog','#a6dd6b','#6cbb4f'),b+(m==='gel'?scarf(132):'')+(m==='pluie'?leaf(36):'')]}},
+{n:'Nimbo, le petit nuage',why:'La météo en personne. Il change de couleur avec le temps : blanc quand tout va bien, bleu glacé, pêche, lavande sous le vent, gris-bleu sous la pluie. Le plus lisible d’un coup d’œil.',bg:['#8fcaf5','#dff1ff'],
+ draw:m=>{const col={calme:['#ffffff','#e6f1ff'],gel:['#eaf8ff','#b7dcf7'],chaud:['#fff3e2','#ffcba4'],vent:['#f4eeff','#cdbdf0'],pluie:['#e3ecf5','#a9bdd4']}[m];
+  const b=P('M52 166C24 168 10 148 16 128C20 113 34 108 42 110C34 82 56 60 80 68C88 40 130 34 146 66C172 62 188 90 172 112C194 122 192 162 156 166Q104 176 52 166Z',`url(#nim-${m})`)
+  +face(m,116,27);
+  return [grad('nim-'+m,col[0],col[1]),b+(m==='gel'?scarf(146):'')+(m==='pluie'?leaf(30):'')]}},
+{n:'Chaumi, la maison',why:'Vigie veille sur la maison : voici la maison qui te parle. Neige sur le toit quand il gèle, volets quand il fait chaud, fumée couchée quand le vent se lève. Elle montre directement quoi faire.',bg:['#d9efd9','#f6fbf2'],
+ draw:m=>{const smoke=m==='vent'?C(146,34,8,'#fff',INK,3)+C(166,30,10,'#fff',INK,3)+C(188,30,7,'#fff',INK,3):`<g class="fx">${C(140,30,8,'#fff',INK,3)}${C(150,14,10,'#fff',INK,3)}</g>`;
+  let b=smoke+P('M128 46h24v34h-24Z','#c9695a')+P('M42 92h116v78q0 10-10 10H52q-10 0-10-10Z','url(#home)')
+  +P('M24 100L92 38q8-7 16 0l68 62q4 8-6 9H30q-10-1-6-9Z','url(#roof)')
+  +face(m,130,25);
+  if(m==='gel') b+=P('M40 86L92 38q8-7 16 0l52 48q-10 10-20 0q-10 12-20 0q-10 12-20 0q-10 12-20 0q-10 10-20 0Z','#fff')+scarf(158);
+  if(m==='chaud') b+=[16,158].map(x=>P(`M${x} 114h26v44h-26Z`,'#5fa38f')+[124,134,144].map(y=>P(`M${x+5} ${y}h16`,'none',INK,3)).join('')).join('');
+  if(m==='pluie') b+=leaf(24);
+  return [grad('home','#fffaf0','#f7e3c6')+grad('roof','#f08a72','#d9604f'),b]}},
+{n:'Pigne, la pomme de pin',why:'Le baromètre des grands-parents : la pomme de pin s’ouvre quand il fait sec et se referme quand il pleut. Elle vient des collines et elle est toute petite.',bg:['#ffe0d2','#fff6f0'],
+ draw:m=>{const o=m==='chaud'?9:m==='pluie'?-5:0;
+  const sc=(x,y,r)=>P(`M${x-21} ${y}q-2 ${24+r} 21 ${26+r}q23-2 21-${26+r}Z`,'url(#scale)');
+  let b=P('M100 34C146 34 170 90 162 136C155 170 132 182 100 182S45 170 38 136C30 90 54 34 100 34Z','#8a5a3c');
+  b+=sc(48-o,128,o)+sc(152+o,128,o)+sc(70,152,o)+sc(130,152,o)+sc(100,158,o)+sc(52-o,96,o)+sc(148+o,96,o);
+  b+=E(100,112,46,42,'#fbe8cf',INK,4)+sc(76,44,0)+sc(124,44,0)+sc(100,48,0);
+  b+=face(m,105,21)+P('M100 36q-2-18 14-24','none',INK,5)+P('M114 14q20-12 32 2q-18 12-32-2Z','#7cbf5a');
+  return [grad('scale','#c58a5c','#9b6442'),b+(m==='gel'?scarf(146):'')+(m==='pluie'?leaf(24):'')]}}
+];
+let uid=0;
+function svg(c,m,bg){
+  const u='s'+(uid++);let [defs,body]=c.draw(m);
+  let all=(bg?grad('bg',c.bg[0],c.bg[1]):'')+defs, inner=(bg?`<rect x="-30" y="-30" width="260" height="260" fill="url(#bg)"/><ellipse cx="100" cy="220" rx="170" ry="60" fill="#8fc77a"/>`:`<ellipse cx="100" cy="188" rx="60" ry="7" fill="#000" opacity=".12"/>`)+`<g class="body">${body}</g>`+(bg?'':weather(m));
+  const s=`<svg viewBox="${bg?'0 0 200 200':'-4 -6 208 206'}" role="img" aria-label="${c.n}, ${m}"><defs>${all}</defs>${inner}</svg>`;
+  return s.replace(/id="([\w-]+)"/g,`id="$1-${u}"`).replace(/url\(#([\w-]+)\)/g,`url(#$1-${u})`);
+}
+const MOODS=[['calme','Calme'],['gel','Gel'],['chaud','Chaud'],['vent','Vent'],['pluie','Pluie']];
+document.getElementById('list').innerHTML=CH.map((c,i)=>`<article>
+<div class="head"><div class="big">${svg(c,'calme')}</div><div style="display:grid;gap:10px"><h2>${i+1} · ${c.n}</h2><p>${c.why}</p>
+<div class="row"><div><div class="icon">${svg(c,'calme',true)}</div>icône</div><div style="width:58px">${svg(c,'calme')}58 px</div><div style="width:34px">${svg(c,'calme')}34 px</div></div></div></div>
+<div class="moods">${MOODS.map(([m,l])=>`<figure>${svg(c,m)}<figcaption>${l}</figcaption></figure>`).join('')}</div></article>`).join('');
+</script>
+</body>
+</html>
