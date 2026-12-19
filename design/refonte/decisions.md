@@ -10,5 +10,6 @@
 | 2026-12-19 | Conseils selon le temps (se couvrir, parapluie, boire…), dans l’app et les notifications, en phrases courtes | Demande du propriétaire : pas seulement « couper l’eau » |
 | 2026-12-19 | Ton **professionnel**, pas enfantin : ciel, température, pluie et vent d’abord ; la marmotte réduite à une petite icône | « L’app devient trop enfantine » ; X, Y, Z écartées (`maquettes.html`), nouvelles : P, Q, R (`maquettes-pro.html`) |
 | 2026-12-19 | Maquette **R · le graphique** (ciel, température, pluie, vent, courbe 24 h, tableau 14 jours), mise en ligne en 1.0.0 | Écartées : P, Q. Validée par « Oui, en ligne » |
+| 2026-12-19 | Le fond de l’app suit le temps dehors (1.1.0) | « J’y tiens » ; il avait été retiré avec le ciel animé en 1.0.0 |
 
 À décider : heure de la météo du matin (6 h l’hiver, 7 h l’été pour l’instant), téléphone de sa femme (icône de notification sur Android seulement).

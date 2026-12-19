@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="vigie-version" content="1.0.2">
+<meta name="vigie-version" content="1.1.0">
 <meta name="vigie-updated" content="2026-12-19">
 <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a101a" media="(prefers-color-scheme: dark)">
@@ -29,7 +29,7 @@ button:focus-visible,summary:focus-visible,tr:focus-visible{outline:3px solid va
 .cities button{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(11px,3.4vw,13px);font-weight:600;color:var(--muted);min-height:38px;padding:0 2px}
 .cities button[aria-pressed=true]{background:var(--card);color:var(--ink)}
 .iconbtn{display:grid;place-items:center;flex:none}
-.stamp{font-size:12px;color:var(--muted)}
+.stamp{font-size:12px;color:var(--ink)}
 .banner{background:var(--card);border-left:5px solid var(--warn);border-radius:12px;padding:10px 12px;font-size:14px}
 .page{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .card{background:var(--card);border-radius:14px;padding:12px}
@@ -79,6 +79,11 @@ pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;max-height:60vh;ov
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .toast{position:fixed;left:14px;right:14px;max-width:430px;margin:0 auto;justify-content:center;bottom:72px;background:var(--ink);color:var(--page);border-radius:12px;padding:4px 14px;display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}
 .toast button{font-weight:700;text-decoration:underline}
+
+/* Fond qui suit le temps dehors (ville choisie) */
+body{background:linear-gradient(180deg,var(--sky) 0,var(--sky) 90px,var(--page) 620px) fixed,var(--page);--sky:var(--page)}
+body[data-sky=sun]{--sky:#bfe0fb}body[data-sky=part]{--sky:#cfe2f5}body[data-sky=cloud]{--sky:#d5dbe6}body[data-sky=fog]{--sky:#dfdce6}body[data-sky=rain]{--sky:#bed3e6}body[data-sky=snow]{--sky:#dcebfa}body[data-sky=storm]{--sky:#cfcbec}body[data-sky=night]{--sky:#c9cdf0}body[data-sky=frost]{--sky:#c3dcfa}body[data-sky=heat]{--sky:#ffdcae}
+@media (prefers-color-scheme:dark){body[data-sky=sun]{--sky:#173a5c}body[data-sky=part]{--sky:#1d3350}body[data-sky=cloud]{--sky:#262f40}body[data-sky=fog]{--sky:#2e2c3c}body[data-sky=rain]{--sky:#163247}body[data-sky=snow]{--sky:#22384f}body[data-sky=storm]{--sky:#2b2650}body[data-sky=night]{--sky:#1b1f48}body[data-sky=frost]{--sky:#14305a}body[data-sky=heat]{--sky:#4a2c12}}
 </style>
 </head>
 <body>
@@ -175,7 +180,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 4. Actions, alertes, arrosage, couleurs : Wolfersdorf seulement. Paris et Brest informatifs.
 5. Marmotte : petite icône (actions, icône d'app, notifications).
 6. Notifications : une le matin (météo + à faire + conseil), le soir si une action, plus l'annonce d'un nouvel épisode (J+1 à J+7). Textes courts, tutoiement.
-7. Retirés : ciel animé, carrousel, onglets Jour/Semaine, frise, graphique min/max 14 jours, ambiance.
+7. Le fond suit le temps de la ville choisie. Retirés : ciel animé, carrousel, onglets Jour/Semaine, frise, graphique min/max 14 jours.
 
 ## 4. Technique
 
@@ -213,6 +218,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 - 0.6.0 · 28/11/2026 · carte « météo du jour » sous le ciel, pour Wolfersdorf, Paris et Brest, qu'on fait défiler à gauche et à droite, avec un motif de chaque ville en fond. Onglet Jour (maintenant, prochaines heures, pluie, vent, soleil, frise 24 h lisible au doigt) et onglet Semaine (10 tuiles, zoom nuit / matin / après-midi / soir au toucher). La grille « 10 prochains jours » est remplacée par l'onglet Semaine ; la ligne « Maintenant » et les pastilles quittent le ciel pour la carte. Prototypes de la product designer dans `design/meteo-du-jour/` (option C2 retenue). Règles d'alerte, seuils, arrosage et notifications inchangés.
 - 0.6.1 · 29/11/2026 · audit des règles UX de la product designer sur la carte météo du jour : textes à 12 px minimum, zones tactiles 44 px, plus d'opacité sur du texte (tendance en pointillés, moments passés sur encart), « ! » sur les rafales hors seuil de la frise, vue tableau repliée sous la frise. Rien d'autre ne change.
 - 0.7.0 · 30/11/2026 · barre d’onglets compacte (66 px), remplacée dès la 1.0.0.
+- 1.1.0 · 19/12/2026 · le fond suit de nouveau le temps dehors (soleil, éclaircies, couvert, brouillard, pluie, neige, orage, nuit, gel, chaleur), en dégradé sobre ; demande du propriétaire.
 - 1.0.2 · 19/12/2026 · rien ne dépasse plus en largeur sur petit écran.
 - 1.0.1 · 19/12/2026 · marmotte à côté du conseil, qui change avec le temps (aussi icône de la météo du matin).
 - 1.0.0 · 19/12/2026 · refonte sobre et simplifiée (maquette R), marmotte en icône, 14 jours, Paris et Brest en sélecteur, notifications réécrites avec météo du jour. Règles d'alerte et d'arrosage inchangées.
@@ -481,6 +487,10 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
     });
 
     $("tipBox").hidden = false; $("tip").textContent = tipFor(next); $("tipImg").src = "marmot-" + moodFor(next) + ".png";
+    const sky = v.t <= 0 && k !== "snow" ? "frost" : v.t >= S.hot ? "heat" : v.night && (k === "moon" || k === "part") ? "night" : k === "moon" ? "night" : k;
+    document.body.dataset.sky = sky;
+    const top = getComputedStyle(document.body).getPropertyValue("--sky").trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = top; });
     $("chartBox").hidden = false; $("chart").innerHTML = chart(next);
     renderWater(c.main);
 
