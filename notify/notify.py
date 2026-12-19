@@ -221,6 +221,20 @@ def in_season(today):
     md = today.strftime("%m-%d"); return "04-15" <= md <= "10-15"
 
 
+def schedule(now, slot):
+    """Heure de remise voulue : matin 7 h, soir 18 h. GitHub lance les tâches avec
+    plusieurs heures de retard : on lance tôt et ntfy garde le message jusqu'à l'heure.
+    Renvoie None si le passage arrive trop tard pour servir."""
+    if slot == "morning":
+        if 12 <= now.hour < 18: return None
+        day = now.date() + dt.timedelta(days=1 if now.hour >= 18 else 0)
+        return max(now, dt.datetime.combine(day, dt.time(7)))
+    if slot == "evening":
+        if now.hour < 12: return None
+        return max(now, dt.datetime.combine(now.date(), dt.time(18)))
+    return now
+
+
 def build_messages(data, now, state):
     today = now.date(); ts = today.isoformat(); morning = now.hour < 12
     days = build_days(data["hourly"], now)
@@ -293,14 +307,15 @@ def prune(state, today):
     state["episodes"] = {k: v for k, v in state.get("episodes", {}).items() if k.split(":")[1] >= lim}
 
 
-def payload(topic, m):
-    return {"topic": topic, "title": m["title"], "message": m["body"], "tags": [m["tags"]], "priority": m["prio"],
+def payload(topic, m, at=None):
+    """at : instant Unix de remise différée."""
+    return {**({"delay": str(int(at))} if at else {}), "topic": topic, "title": m["title"], "message": m["body"], "tags": [m["tags"]], "priority": m["prio"],
             "click": APP_URL, "icon": APP_URL + ("marmot-%s.png" % m["mood"] if m.get("mood") else "icon-192.png"),
             "actions": [{"action": "view", "label": "Ouvrir", "url": APP_URL}, {"action": "view", "label": "14 jours", "url": APP_URL + "#14j"}]}
 
 
-def send(topic, m):
-    req = urllib.request.Request("https://ntfy.sh/", data=json.dumps(payload(topic, m)).encode("utf-8"), method="POST",
+def send(topic, m, at=None):
+    req = urllib.request.Request("https://ntfy.sh/", data=json.dumps(payload(topic, m, at)).encode("utf-8"), method="POST",
                                  headers={"Content-Type": "application/json"})
     urllib.request.urlopen(req, timeout=20).read()
 
@@ -308,7 +323,7 @@ def send(topic, m):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--test", action="store_true")
-    ap.add_argument("--data"); ap.add_argument("--now"); ap.add_argument("--state", default="state/vigie-state.json")
+    ap.add_argument("--data"); ap.add_argument("--now"); ap.add_argument("--slot", choices=["morning", "evening"]); ap.add_argument("--state", default="state/vigie-state.json")
     o = ap.parse_args()
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     if not o.dry_run and not topic: sys.exit("NTFY_TOPIC manquant")
@@ -316,14 +331,20 @@ def main():
         send(topic, dict(title="Vigie est branchée", body="La météo arrive ici chaque matin, et les alertes quand il faut agir.", tags="white_check_mark", prio=3))
         print("test envoyé"); return
     now = dt.datetime.fromisoformat(o.now) if o.now else dt.datetime.now(TZ).replace(tzinfo=None)
+    due = schedule(now, o.slot)
+    if due is None:
+        print("passage trop tardif, rien envoyé (%s)" % now.strftime("%Y-%m-%d %H:%M")); return
+    at = due.replace(tzinfo=TZ).timestamp() if due - now > dt.timedelta(minutes=1) else None
+    now = due
     data = json.load(open(o.data)) if o.data else json.load(urllib.request.urlopen(API, timeout=30))
     try: state = json.load(open(o.state))
     except (OSError, ValueError): state = {}
     msgs = build_messages(data, now, state)
     prune(state, now.date())
+    if at: print("remise prévue : %s" % now.strftime("%Y-%m-%d %H:%M"))
     for m in msgs:
         print("—", m["title"], "|", m["body"].replace("\n", " / "), "| prio", m["prio"])
-        if not o.dry_run: send(topic, m)
+        if not o.dry_run: send(topic, m, at)
     if not msgs: print("rien à signaler (%s)" % now.strftime("%Y-%m-%d %H:%M"))
     os.makedirs(os.path.dirname(o.state) or ".", exist_ok=True)
     json.dump(state, open(o.state, "w"), ensure_ascii=False, indent=1)

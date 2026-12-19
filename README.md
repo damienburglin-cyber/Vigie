@@ -10,5 +10,5 @@ Prévisions : [Open-Meteo](https://open-meteo.com) (gratuit, sans clé).
 
 ## Notifications
 
-`notify/notify.py`, lancé matin et soir par `.github/workflows/notify.yml`, envoie la météo du jour et les alertes sur ntfy (canal dans le secret `NTFY_TOPIC`).
+`notify/notify.py`, lancé par `.github/workflows/notify.yml`, envoie la météo du jour (remise à 7 h) et les alertes (18 h) sur ntfy (canal dans le secret `NTFY_TOPIC`).
 Essai local sans envoi : `python3 notify/notify.py --dry-run`.

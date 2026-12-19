@@ -57,6 +57,19 @@ class Notify(unittest.TestCase):
         self.assertTrue(p["icon"].endswith("icon-192.png"))
         self.assertEqual(["Ouvrir", "14 jours"], [a["label"] for a in p["actions"]])
 
+    def test_night_run_is_delivered_at_seven(self):
+        seven = dt.datetime(2026, 1, 10, 7)
+        self.assertEqual(seven, notify.schedule(dt.datetime(2026, 1, 9, 21, 40), "morning"))
+        self.assertEqual(seven, notify.schedule(dt.datetime(2026, 1, 10, 3), "morning"))
+        late = dt.datetime(2026, 1, 10, 9)
+        self.assertEqual(late, notify.schedule(late, "morning"))
+        self.assertIsNone(notify.schedule(dt.datetime(2026, 1, 10, 13), "morning"))
+        self.assertEqual("123", notify.payload("t", dict(title="a", body="b", tags="x", prio=3), 123.4)["delay"])
+
+    def test_evening_run_is_delivered_at_six_pm_and_never_overnight(self):
+        self.assertEqual(dt.datetime(2026, 1, 10, 18), notify.schedule(dt.datetime(2026, 1, 10, 15, 30), "evening"))
+        self.assertIsNone(notify.schedule(dt.datetime(2026, 1, 11, 2), "evening"))
+
 
 if __name__ == "__main__":
     unittest.main()

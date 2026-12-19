@@ -2,10 +2,13 @@ name: Notifications Vigie
 
 on:
   schedule:
-    # Heures UTC : 5 h et 17 h = 6 h / 18 h en hiver, 7 h / 19 h en été (Paris).
-    # GitHub peut décaler un déclenchement planifié de quelques minutes.
-    - cron: "0 5 * * *"
-    - cron: "0 17 * * *"
+    # Heures UTC. GitHub retarde souvent de plusieurs heures : on lance tôt,
+    # ntfy remet le message à 7 h (matin) ou 18 h (soir), heure de Paris.
+    # Trois passages pour le matin : le premier arrivé envoie, les autres ne répètent pas.
+    - cron: "17 20 * * *"
+    - cron: "17 23 * * *"
+    - cron: "17 2 * * *"
+    - cron: "17 14 * * *"
   workflow_dispatch:
     inputs:
       test:
@@ -41,7 +44,11 @@ jobs:
           if [ "${{ inputs.test }}" = "true" ]; then
             python3 notify/notify.py --test
           else
-            python3 notify/notify.py
+            case "${{ github.event.schedule }}" in
+              "17 14 * * *") python3 notify/notify.py --slot evening ;;
+              "") python3 notify/notify.py ;;
+              *) python3 notify/notify.py --slot morning ;;
+            esac
           fi
 
       - name: Sauvegarder l'état
