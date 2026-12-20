@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="vigie-version" content="1.1.2">
+<meta name="vigie-version" content="1.2.0">
 <meta name="vigie-updated" content="2026-12-19">
 <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a101a" media="(prefers-color-scheme: dark)">
@@ -49,7 +49,9 @@ small,.muted{color:var(--muted);font-size:13px}
 .btn{border:1px solid var(--line);padding:0 14px;font-weight:600;font-size:14px;flex:none}
 .tip{font-weight:500}
 .tipcard{display:flex;align-items:center;gap:12px}.tipcard img{width:64px;height:64px;border-radius:12px;flex:none}.tipcard h2{margin-bottom:2px}
-.chart{width:100%;display:block;font:600 11px Inter,system-ui,sans-serif}
+.scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.chart{display:block;font:600 13px Inter,system-ui,sans-serif}
+.chart .hr{font-size:13px}.chart .t{font-size:16px;font-weight:700}.chart .col{fill:var(--line);opacity:.35}
 .chart polyline{fill:none;stroke-width:2.5;stroke-linejoin:round}
 .chart .temp-l{stroke:var(--warm)}.chart .wind-l{stroke:var(--wind)}.chart .gust-l{stroke:var(--wind);stroke-width:1.5;stroke-dasharray:4 3}
 .chart .sep-l{stroke:var(--line)}
@@ -57,7 +59,7 @@ small,.muted{color:var(--muted);font-size:13px}
 .k:before{content:"";display:inline-block;width:14px;height:0;border-top:3px solid var(--warm);vertical-align:middle;margin-right:5px}
 .k.rainbar:before{width:8px;height:10px;border:0;background:var(--blue);opacity:.55}
 .k.wind:before{border-color:var(--wind)}.k.gust:before{border-top:2px dashed var(--wind)}
-.chart text{fill:var(--ink)}.chart .w{fill:var(--wind)}.chart .m{fill:var(--muted)}.chart .b{fill:var(--blue)}
+.chart text{fill:var(--ink)}.chart .r{fill:var(--blue);font-size:11px}.chart .w{fill:var(--wind);font-size:14px}.chart .m{fill:var(--muted)}.chart .b{fill:var(--blue)}
 .line{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .line:first-of-type{border-top:0}.line b{display:block}.line>div{flex:1}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:none}
@@ -107,7 +109,7 @@ body[data-sky=sun]{--sky:#bfe0fb}body[data-sky=part]{--sky:#cfe2f5}body[data-sky
     <div id="nowBox"></div>
     <div id="actions" class="page"></div>
     <div class="card tipcard" id="tipBox" hidden><img id="tipImg" alt="" width="64" height="64"><div><h2>Conseil</h2><p class="tip" id="tip"></p></div></div>
-    <div class="card" id="chartBox" hidden><h2>24 heures</h2><div id="chart"></div></div>
+    <div class="card" id="chartBox" hidden><h2>Heure par heure</h2><div id="chart"></div></div>
     <div class="card" id="waterBox" hidden><h2>Arrosage</h2><div id="water"></div></div>
     <div class="card" id="soonBox" hidden><h2>À venir</h2><div id="soon"></div></div>
   </section>
@@ -225,6 +227,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 - 0.6.0 · 28/11/2026 · carte « météo du jour » sous le ciel, pour Wolfersdorf, Paris et Brest, qu'on fait défiler à gauche et à droite, avec un motif de chaque ville en fond. Onglet Jour (maintenant, prochaines heures, pluie, vent, soleil, frise 24 h lisible au doigt) et onglet Semaine (10 tuiles, zoom nuit / matin / après-midi / soir au toucher). La grille « 10 prochains jours » est remplacée par l'onglet Semaine ; la ligne « Maintenant » et les pastilles quittent le ciel pour la carte. Prototypes de la product designer dans `design/meteo-du-jour/` (option C2 retenue). Règles d'alerte, seuils, arrosage et notifications inchangés.
 - 0.6.1 · 29/11/2026 · audit des règles UX de la product designer sur la carte météo du jour : textes à 12 px minimum, zones tactiles 44 px, plus d'opacité sur du texte (tendance en pointillés, moments passés sur encart), « ! » sur les rafales hors seuil de la frise, vue tableau repliée sous la frise. Rien d'autre ne change.
 - 0.7.0 · 30/11/2026 · barre d’onglets compacte (66 px), remplacée dès la 1.0.0.
+- 1.2.0 · 20/12/2026 · graphique heure par heure sur 24 h, à faire glisser, chiffres plus gros ; demande du propriétaire.
 - 1.1.2 · 19/12/2026 · météo du matin remise à 7 h (alertes du soir à 18 h), malgré les retards de GitHub.
 - 1.1.1 · 19/12/2026 · graphique 24 h : courbe du vent et des rafales.
 - 1.1.0 · 19/12/2026 · le fond suit de nouveau le temps dehors (soleil, éclaircies, couvert, brouillard, pluie, neige, orage, nuit, gel, chaleur), en dégradé sobre ; demande du propriétaire.
@@ -376,7 +379,7 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
     if (mn(t) <= 0) out.push("Couvre-toi, attention au verglas.");
     else if (mx(t) >= S.hot) out.push("Bois souvent, évite le soleil de midi.");
     else if (mx(t) < 8) out.push("Couvre-toi bien.");
-    if (next.some(x => x.code >= 71 && x.code <= 86 && x.p > 0)) out.push("Prends des chaussures qui accrochent.");
+    if (next.some(x => (x.code >= 71 && x.code <= 77 || x.code === 85 || x.code === 86) && x.p > 0)) out.push("Prends des chaussures qui accrochent.");
     else if (rain >= 1) out.push("Prends un parapluie.");
     if (mx(next.map(x => x.g)) >= S.gust) out.push("Range ce qui peut s’envoler.");
     if (!out.length) out.push(dominant(next.slice(0, 8), false) === "sun" ? "Beau temps : bon moment pour aérer." : "Rien de particulier aujourd’hui.");
@@ -440,27 +443,28 @@ Plantes grasses et albizia en pleine terre (confirmé par Damien le 25/11/2026).
 
   /* ---------- Rendu ---------- */
   function chart(next) {
-    const n = next.length, W = 336, X = i => 16 + i * (W - 32) / Math.max(1, n - 1);
-    const t = next.map(x => x.t), lo = mn(t), r = mx(t) - lo || 1, Y = v => 66 - (v - lo) / r * 28;
+    // Une colonne par heure, à faire glisser du doigt : largeur fixe, chiffres lisibles
+    const n = next.length, C = 48, W = n * C, X = i => i * C + C / 2;
+    const t = next.map(x => x.t), lo = mn(t), r = mx(t) - lo || 1, Y = v => 108 - (v - lo) / r * 28;
     // Vent et rafales partagent la même échelle, au moins 0 à 40 km/h pour qu'un temps calme reste plat
-    const top = Math.max(40, mx(next.map(x => x.g))), Z = v => 164 - v / top * 38;
+    const top = Math.max(40, mx(next.map(x => x.g))), Z = v => 206 - v / top * 34;
     const line = (vals, f, cls) => '<polyline class="' + cls + '" points="' + vals.map((v, i) => X(i) + "," + f(v)).join(" ") + '"/>';
-    let s = '<svg class="chart" viewBox="0 0 336 216" role="img" aria-label="Température de ' + deg(lo) + " à " + deg(mx(t)) + ", vent jusqu’à " + r0(mx(next.map(x => x.w))) + " km/h, rafales jusqu’à " + r0(mx(next.map(x => x.g))) + ' km/h, sur 24 heures">';
+    const txt = (i, y, v, cls) => '<text class="' + (cls || "") + '" x="' + X(i) + '" y="' + y + '" text-anchor="middle">' + v + "</text>";
+    let s = '<svg class="chart" width="' + W + '" height="250" viewBox="0 0 ' + W + ' 250" role="img" aria-label="Heure par heure : température de ' + deg(lo) + " à " + deg(mx(t)) + ", vent jusqu’à " + r0(mx(next.map(x => x.w))) + " km/h, rafales jusqu’à " + r0(mx(next.map(x => x.g))) + ' km/h">';
     next.forEach((x, i) => {
+      if (i % 2) s += '<rect class="col" x="' + i * C + '" y="0" width="' + C + '" height="250" rx="8"/>';
       const pp = x.pp != null ? x.pp : x.p > 0 ? 100 : 0;
-      if (pp >= 5) s += '<rect class="b" x="' + (X(i) - 4) + '" y="' + (102 - pp * 0.26) + '" width="8" height="' + pp * 0.26 + '" opacity=".55" rx="1.5"/>';
+      if (pp >= 5) s += '<rect class="b" x="' + (X(i) - 9) + '" y="' + (150 - pp * 0.24) + '" width="18" height="' + pp * 0.24 + '" opacity=".45" rx="3"/>' + txt(i, 163, r0(pp) + " %", "r");
     });
-    s += line(t, Y, "temp-l") + '<line class="sep-l" x1="0" x2="336" y1="112" y2="112"/>' +
+    s += line(t, Y, "temp-l") + '<line class="sep-l" x1="0" x2="' + W + '" y1="169" y2="169"/>' +
       line(next.map(x => x.g), Z, "gust-l") + line(next.map(x => x.w), Z, "wind-l");
-    for (let i = 0; i < n; i += 3) {
-      const x = next[i], k = kindOf(x.code, x.h < 7 || x.h >= 19);
-      s += ico(k).replace("<svg ", '<svg x="' + (X(i) - 11) + '" y="0" width="22" height="22" ') +
-        '<text x="' + X(i) + '" y="' + (Y(x.t) - 6) + '" text-anchor="middle">' + deg(x.t) + "</text>" +
-        '<text class="w" x="' + X(i) + '" y="180" text-anchor="middle">' + r0(x.w) + "</text>" +
-        '<text class="m" x="' + X(i) + '" y="194" text-anchor="middle">' + r0(x.g) + "</text>" +
-        '<text class="m" x="' + X(i) + '" y="212" text-anchor="middle">' + h(x.h) + "</text>";
-    }
-    return s + '</svg><p class="keys"><span class="k heatline">température</span><span class="k rainbar">risque de pluie</span><span class="k wind">vent km/h</span><span class="k gust">rafales km/h</span></p>';
+    next.forEach((x, i) => {
+      const k = kindOf(x.code, x.h < 7 || x.h >= 19);
+      s += txt(i, 16, i === 0 ? "Maint." : x.h === 0 ? "Demain" : h(x.h), "hr") +
+        ico(k).replace("<svg ", '<svg x="' + (X(i) - 14) + '" y="24" width="28" height="28" ') +
+        txt(i, Y(x.t) - 8, deg(x.t), "t") + txt(i, 225, r0(x.w), "w") + txt(i, 243, r0(x.g), "m");
+    });
+    return '<div class="scroll">' + s + '</svg></div><p class="keys"><span class="k heatline">température</span><span class="k rainbar">risque de pluie</span><span class="k wind">vent km/h</span><span class="k gust">rafales km/h</span></p>';
   }
 
   const sourceOf = c => c.main ? DATA : CITY && CITY.list ? CITY.list[CITIES.indexOf(c) - 1] : null;
